@@ -2,6 +2,8 @@
 
 Личный кабинет на базе [Bedolaga Cabinet](https://github.com/BEDOLAGA-DEV/bedolaga-cabinet)
 
+Код кабинета находится в ветке `cabinet` репозитория `megafort-site`. Из ветки `main` GitHub Pages публикует лендинг Megafort
+
 Соберите этот форк по инструкции «Сборка из исходников». Для упрощённой главной и меню «ещё» включите «Простой вид» в настройках кабинета Бедолаги. Русские тексты Megafort лежат в `src/locales/megafort.ru.json`
 
 ## Установка Bedolaga Cabinet
@@ -67,7 +69,7 @@ docker rm tmp_cabinet
 #### Вариант B: Сборка из исходников
 
 ```bash
-git clone https://github.com/mwh4t/megafort-cabinet.git
+git clone --branch cabinet https://github.com/mwh4t/megafort-site.git megafort-cabinet
 cd megafort-cabinet
 cp .env.example .env
 ```
@@ -310,8 +312,8 @@ https://cabinet.example.com {
 ## Разработка
 
 ```bash
-git clone https://github.com/BEDOLAGA-DEV/bedolaga-cabinet.git
-cd bedolaga-cabinet
+git clone --branch cabinet https://github.com/mwh4t/megafort-site.git megafort-cabinet
+cd megafort-cabinet
 npm install
 cp .env.example .env
 # Отредактируйте .env

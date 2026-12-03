@@ -2,9 +2,9 @@ name: Security Audit
 
 on:
   push:
-    branches: [main, dev]
+    branches: [main, dev, cabinet]
   pull_request:
-    branches: [main, dev]
+    branches: [main, dev, cabinet]
   schedule:
     - cron: "27 4 * * 1"
 

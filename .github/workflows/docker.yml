@@ -5,11 +5,11 @@ on:
   # Dispatch explicitly on the published tag to build its immutable revision.
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, cabinet]
     tags:
       - 'v*'
   pull_request:
-    branches: [main]
+    branches: [main, cabinet]
 
 env:
   REGISTRY: ghcr.io
