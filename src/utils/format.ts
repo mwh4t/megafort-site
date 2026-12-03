@@ -11,7 +11,7 @@ export function formatUptime(seconds: number): string {
 
 import i18next from 'i18next';
 import { currencyApi, type ExchangeRates } from '../api/currency';
-import { FALLBACK_RATES, RIALS_PER_TOMAN } from '../utils/currencyUnits';
+import { FALLBACK_RATES, joinCurrency, RIALS_PER_TOMAN } from '../utils/currencyUnits';
 import { uiLocale } from './uiLocale';
 
 const LANG_CURRENCY_MAP: Record<
@@ -55,15 +55,16 @@ export function formatPrice(kopeks: number, lang?: string): string {
   const maximumFractionDigits = config.currency === 'IRR' ? 0 : 2;
 
   try {
-    return new Intl.NumberFormat(config.locale, {
+    const price = new Intl.NumberFormat(config.locale, {
       style: 'currency',
       currency: config.currency,
       maximumFractionDigits,
     }).format(amount);
+    return price.replace(/[ \u00A0\u202F]+₽/g, '₽');
   } catch {
     const rounded =
       maximumFractionDigits === 0 ? Math.round(amount) : Math.round(amount * 100) / 100;
-    return `${rounded} ${config.symbol}`;
+    return joinCurrency(String(rounded), config.symbol);
   }
 }
 

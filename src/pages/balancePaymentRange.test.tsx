@@ -30,7 +30,11 @@ vi.mock('../store/auth', () => ({
   useAuthStore: (selector: (s: unknown) => unknown) => selector({ refreshUser: async () => {} }),
 }));
 vi.mock('../hooks/useCurrency', () => ({
-  useCurrency: () => ({ formatAmount: String, currencySymbol: '¤' }),
+  useCurrency: () => ({
+    formatAmount: String,
+    formatWithCurrency: (amount: number) => `${amount}\u00A0¤`,
+    currencySymbol: '¤',
+  }),
 }));
 vi.mock('../api/balance', () => ({
   balanceApi: {

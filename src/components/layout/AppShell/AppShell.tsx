@@ -25,6 +25,12 @@ import { PromptDialogHost } from '@/components/PromptDialogHost';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import TicketNotificationBell from '@/components/TicketNotificationBell';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/primitives/DropdownMenu';
+import {
   SubscriptionIcon,
   GiftIcon,
   HomeIcon,
@@ -36,6 +42,10 @@ import {
   InfoIcon,
   SunIcon,
   MoonIcon,
+  MenuIcon,
+  WheelIcon,
+  GamepadIcon,
+  ClipboardIcon,
 } from '@/components/icons';
 
 import { MobileBottomNav } from './MobileBottomNav';
@@ -94,16 +104,35 @@ export function AppShell({ children }: AppShellProps) {
   const navItems = mobileNavItems({ wheelEnabled, referralEnabled, lite });
   const showMobileNav = isMobileNavScreen(location.pathname, navItems);
 
-  // Desktop navigation — labels always visible (no hover-reveal gimmick)
-  const desktopNav = [
-    { path: '/', label: t('nav.dashboard'), icon: HomeIcon },
-    { path: '/subscriptions', label: t('nav.subscription'), icon: SubscriptionIcon },
-    { path: '/balance', label: t('nav.balance'), icon: CreditCardIcon },
+  const shareLinks = [
     ...(referralEnabled ? [{ path: '/referral', label: t('nav.referral'), icon: UsersIcon }] : []),
     ...(giftEnabled ? [{ path: '/gift', label: t('nav.gift'), icon: GiftIcon }] : []),
-    { path: '/support', label: t('nav.support'), icon: ChatIcon },
+  ];
+  const accountLinks = [
     { path: '/info', label: t('nav.info'), icon: InfoIcon },
     { path: '/profile', label: t('nav.profile'), icon: UserIcon },
+  ];
+  const subscriptionLink = {
+    path: '/subscriptions',
+    label: t('nav.subscription'),
+    icon: SubscriptionIcon,
+  };
+
+  const desktopNav = [
+    { path: '/', label: t('nav.dashboard'), icon: HomeIcon },
+    ...(!lite ? [subscriptionLink] : []),
+    { path: '/balance', label: t('nav.balance'), icon: CreditCardIcon },
+    ...(!lite ? shareLinks : []),
+    { path: '/support', label: t('nav.support'), icon: ChatIcon },
+    ...(!lite ? accountLinks : []),
+  ];
+  const desktopMore = [
+    subscriptionLink,
+    ...shareLinks,
+    ...accountLinks,
+    ...(hasContests ? [{ path: '/contests', label: t('nav.contests'), icon: GamepadIcon }] : []),
+    ...(hasPolls ? [{ path: '/polls', label: t('nav.polls'), icon: ClipboardIcon }] : []),
+    ...(wheelEnabled ? [{ path: '/wheel', label: t('nav.wheel'), icon: WheelIcon }] : []),
   ];
 
   const isActive = (path: string) => {
@@ -210,11 +239,38 @@ export function AppShell({ children }: AppShellProps) {
             <span className="text-base font-semibold text-dark-100">{appName}</span>
           </Link>
 
-          {/* Navigation — единая «капсула» (segmented control): все пункты видны
-              всегда, без скролла/сжатия/сворачивания. Центрируется средней
-              колонкой grid (justify-self-center), а не auto-margin'ами. */}
           <nav className="flex items-center gap-0.5 justify-self-center rounded-full border border-dark-800/70 bg-dark-900/50 p-1 shadow-sm backdrop-blur-sm">
             {desktopNav.map((item) => renderNavLink(item.path, item.label, item.icon))}
+            {lite && (
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger
+                  type="button"
+                  className={cn(
+                    'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium hover:bg-dark-800/60 hover:text-dark-100',
+                    desktopMore.some(({ path }) => isActive(path))
+                      ? 'bg-dark-700/80 text-dark-50'
+                      : 'text-dark-400',
+                  )}
+                >
+                  <MenuIcon className="h-4 w-4" />
+                  {t('nav.menu')}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" sideOffset={10} className="min-w-48">
+                  {desktopMore.map(({ path, label, icon: Icon }) => (
+                    <DropdownMenuItem key={path} asChild>
+                      <Link
+                        to={path}
+                        onClick={handleNavClick}
+                        aria-current={isActive(path) ? 'page' : undefined}
+                      >
+                        <Icon className="h-4 w-4" />
+                        {label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             {isAdmin && (
               <>
                 <div className="mx-1 h-5 w-px shrink-0 bg-dark-700/60" />
@@ -261,6 +317,7 @@ export function AppShell({ children }: AppShellProps) {
         onCommandPaletteOpen={() => {}}
         headerHeight={headerHeight}
         isFullscreen={isMobileFullscreen}
+        compactMenu={lite && showMobileNav}
         safeAreaInset={safeAreaInset}
         contentSafeAreaInset={contentSafeAreaInset}
         telegramPlatform={platform}

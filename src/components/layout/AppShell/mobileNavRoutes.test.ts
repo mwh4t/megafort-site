@@ -38,17 +38,15 @@ describe('mobileNavItems', () => {
     ]);
   });
 
-  it('простой вид не трогает слот колеса и рефералки', () => {
+  it('в простом виде колесо и приглашения доступны из «ещё»', () => {
     expect(mobileNavItems({ lite: true, wheelEnabled: true }).map((item) => item.path)).toEqual([
       '/',
       '/balance',
-      '/wheel',
       '/support',
     ]);
     expect(mobileNavItems({ lite: true, referralEnabled: true }).map((item) => item.path)).toEqual([
       '/',
       '/balance',
-      '/referral',
       '/support',
     ]);
   });

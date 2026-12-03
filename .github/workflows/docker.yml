@@ -72,8 +72,6 @@ jobs:
           build-args: |
             VITE_API_URL=/api
             VITE_TELEGRAM_BOT_USERNAME=
-            VITE_APP_NAME=Cabinet
-            VITE_APP_LOGO=V
 
       # OCI-референсы требуют lowercase, а github.repository сохраняет регистр
       # (BEDOLAGA-DEV/…) — Trivy падал бы на 'repository name must be lowercase'.

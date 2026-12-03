@@ -18,12 +18,14 @@ interface LiteMeterProps {
  * каждом обновлении и полоса «дышит».
  */
 export function LiteMeter({ usedGb, limitGb, usedPercent }: LiteMeterProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isRussian = i18n.language?.split('-')[0] === 'ru';
+  const used = isRussian ? Number(usedGb.toFixed(2)) : formatTraffic(usedGb);
 
   if (!limitGb || limitGb <= 0) {
     return (
       <p className="text-sm text-dark-400">
-        {t('lite.traffic.unlimited', 'Трафик без ограничений')}
+        {t('lite.traffic.unlimited', 'Трафик без ограничений', { used })}
       </p>
     );
   }
@@ -48,8 +50,8 @@ export function LiteMeter({ usedGb, limitGb, usedPercent }: LiteMeterProps) {
       </div>
       <p className="mt-2 text-sm tabular-nums text-dark-400">
         {t('lite.traffic.used', '{{used}} из {{total}}', {
-          used: formatTraffic(usedGb),
-          total: formatTraffic(limitGb),
+          used,
+          total: isRussian ? Number(limitGb.toFixed(2)) : formatTraffic(limitGb),
         })}
       </p>
     </div>

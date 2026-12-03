@@ -56,6 +56,7 @@ interface AppHeaderProps {
   /** CSS-длина шапки (учитывает safe-area) — сдвиг оверлея меню. */
   headerHeight: string;
   isFullscreen: boolean;
+  compactMenu?: boolean;
   safeAreaInset: { top: number; bottom: number; left: number; right: number };
   contentSafeAreaInset: { top: number; bottom: number; left: number; right: number };
   telegramPlatform?: TelegramPlatform;
@@ -72,6 +73,7 @@ export function AppHeader({
   onCommandPaletteOpen,
   headerHeight,
   isFullscreen,
+  compactMenu,
   safeAreaInset,
   contentSafeAreaInset,
   telegramPlatform,
@@ -89,6 +91,9 @@ export function AppHeader({
   const { toggleTheme, isDark } = useTheme();
   const { haptic, platform } = usePlatform();
   const avatar = useUserAvatar(user);
+  const accountHandle = user?.username
+    ? `@${user.username}`
+    : user?.telegram_id && `ID: ${user.telegram_id}`;
   const [logoLoaded, setLogoLoaded] = useState(() => isLogoPreloaded());
 
   // Branding
@@ -149,11 +154,11 @@ export function AppHeader({
   const isAdminActive = () => location.pathname.startsWith('/admin');
 
   const navItems = [
-    { path: '/', label: t('nav.dashboard'), icon: HomeIcon },
+    ...(!compactMenu ? [{ path: '/', label: t('nav.dashboard'), icon: HomeIcon }] : []),
     { path: '/subscriptions', label: t('nav.subscription'), icon: SubscriptionIcon },
-    { path: '/balance', label: t('nav.balance'), icon: WalletIcon },
+    ...(!compactMenu ? [{ path: '/balance', label: t('nav.balance'), icon: WalletIcon }] : []),
     ...(referralEnabled ? [{ path: '/referral', label: t('nav.referral'), icon: UsersIcon }] : []),
-    { path: '/support', label: t('nav.support'), icon: ChatIcon },
+    ...(!compactMenu ? [{ path: '/support', label: t('nav.support'), icon: ChatIcon }] : []),
     ...(hasContests ? [{ path: '/contests', label: t('nav.contests'), icon: GamepadIcon }] : []),
     ...(hasPolls ? [{ path: '/polls', label: t('nav.polls'), icon: ClipboardIcon }] : []),
     ...(wheelEnabled ? [{ path: '/wheel', label: t('nav.wheel'), icon: WheelIcon }] : []),
@@ -283,13 +288,16 @@ export function AppHeader({
                     ? 'bg-dark-700 text-dark-100'
                     : 'text-dark-400 hover:bg-dark-800 hover:text-dark-100'
                 }`}
-                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-label={mobileMenuOpen ? t('nav.closeMenu', t('common.close')) : t('nav.menu')}
                 aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? (
                   <CloseIcon className="h-6 w-6" />
                 ) : (
-                  <MenuIcon className="h-6 w-6" />
+                  <span className="flex items-center gap-1.5">
+                    <MenuIcon className="h-5 w-5" />
+                    <span className="text-xs font-medium">{t('nav.menu')}</span>
+                  </span>
                 )}
               </button>
             </div>
@@ -339,9 +347,9 @@ export function AppHeader({
                     <div className="truncate text-sm font-medium text-dark-100">
                       {displayName(user)}
                     </div>
-                    <div className="truncate text-xs text-dark-500">
-                      @{user?.username || `ID: ${user?.telegram_id}`}
-                    </div>
+                    {accountHandle && (
+                      <div className="truncate text-xs text-dark-500">{accountHandle}</div>
+                    )}
                   </div>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import PaymentPhoneInput, {
 import { getLocalizedApiErrorMessage } from '../utils/api-error-display';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
@@ -13,6 +13,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { useAuthStore } from '../store/auth';
 import { balanceApi } from '../api/balance';
 import { useCurrency } from '../hooks/useCurrency';
+import { joinCurrency, joinCurrencyRange } from '@/utils/currencyUnits';
 import { checkRateLimit, getRateLimitResetTime, RATE_LIMIT_KEYS } from '../utils/rateLimit';
 import { useCloseOnSuccessNotification } from '../store/successNotification';
 import { useHaptic, usePlatform } from '@/platform';
@@ -26,6 +27,7 @@ import { getApiErrorMessage } from '../utils/api-error';
 import { copyToClipboard } from '@/utils/clipboard';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import {
+  BackIcon,
   CardIcon,
   CheckIcon,
   CopyIcon,
@@ -350,6 +352,16 @@ export default function TopUpAmount() {
     method.options?.find((option) => option.id === selectedOption)?.min_amount_kopeks ?? 0;
   const minRubles = Math.max(method.min_amount_kopeks, selectedOptionMinimum) / 100;
   const maxRubles = method.max_amount_kopeks / 100;
+  const currencyDecimals = targetCurrency === 'IRR' || targetCurrency === 'RUB' ? 0 : 2;
+  const rangeDecimals =
+    targetCurrency === 'RUB' && (!Number.isInteger(minRubles) || !Number.isInteger(maxRubles))
+      ? 2
+      : currencyDecimals;
+  const rangeAmounts = joinCurrencyRange(
+    formatAmount(minRubles, rangeDecimals),
+    formatAmount(maxRubles, rangeDecimals),
+    currencySymbol,
+  );
   const methodKey = method.id.toLowerCase().replace(/-/g, '_');
   const isStarsMethod = methodKey.includes('stars');
   const methodName =
@@ -416,7 +428,12 @@ export default function TopUpAmount() {
     }
 
     if (canonicalRubles < minRubles || canonicalRubles > maxRubles) {
-      setError(t('balance.errors.amountRange', { min: minRubles, max: maxRubles }));
+      setError(
+        t(
+          'balance.errors.amountRange',
+          currencySymbol === '₽' ? rangeAmounts : { min: minRubles, max: maxRubles },
+        ),
+      );
       return;
     }
 
@@ -439,7 +456,6 @@ export default function TopUpAmount() {
       ? method.quick_amounts.map((kopeks) => kopeks / 100)
       : [100, 300, 500, 1000]
   ).filter((a) => a >= minRubles && a <= maxRubles);
-  const currencyDecimals = targetCurrency === 'IRR' || targetCurrency === 'RUB' ? 0 : 2;
   const getQuickValue = (rub: number) =>
     targetCurrency === 'IRR'
       ? Math.round(convertAmount(rub)).toString()
@@ -473,6 +489,13 @@ export default function TopUpAmount() {
       initial="initial"
       animate="animate"
     >
+      <Link
+        to="/balance"
+        className="inline-flex items-center gap-2 text-sm text-dark-400 hover:text-dark-100"
+      >
+        <BackIcon className="h-4 w-4" />
+        {t('balance.backToBalance', t('balance.topUpResult.goToBalance'))}
+      </Link>
       {/* Header icon and method */}
       <motion.div variants={staggerItem} className="flex items-center gap-4 pb-1">
         <div
@@ -485,12 +508,8 @@ export default function TopUpAmount() {
           <div className="flex h-7 w-7 items-center justify-center">{getMethodIcon(method.id)}</div>
         </div>
         <div className="flex-1">
-          <h3 className="text-lg font-bold text-dark-100">{methodName}</h3>
-          <p className="text-sm text-dark-400">
-            {formatAmount(minRubles, 0)} – {formatAmount(maxRubles, 0)}
-            {'\u00A0'}
-            {currencySymbol}
-          </p>
+          <h1 className="text-lg font-bold text-dark-100">{methodName}</h1>
+          <p className="text-sm text-dark-400">{t('balance.paymentRange', rangeAmounts)}</p>
         </div>
       </motion.div>
 
@@ -553,7 +572,9 @@ export default function TopUpAmount() {
 
       {/* Amount input + Submit button - inline */}
       <motion.div variants={staggerItem} className="space-y-2">
-        <label className="text-sm font-medium text-dark-400">{t('balance.enterAmount')}</label>
+        <label htmlFor="top-up-amount" className="text-sm font-medium text-dark-400">
+          {t('balance.enterAmount')}
+        </label>
         <div className="flex gap-2">
           <div
             className={`relative flex-1 rounded-2xl transition-all duration-200 ${
@@ -563,6 +584,7 @@ export default function TopUpAmount() {
             }`}
           >
             <input
+              id="top-up-amount"
               ref={inputRef}
               type="number"
               inputMode="decimal"
@@ -649,12 +671,7 @@ export default function TopUpAmount() {
                 <span
                   className={`text-base font-bold ${isSelected ? 'text-accent-400' : 'text-dark-200'}`}
                 >
-                  {formatAmount(a, 0)}
-                </span>
-                <span
-                  className={`mt-0.5 text-xs ${isSelected ? 'text-accent-400' : 'text-dark-500'}`}
-                >
-                  {currencySymbol}
+                  {joinCurrency(formatAmount(a, 0), currencySymbol)}
                 </span>
               </BentoCard>
             );

@@ -14,6 +14,7 @@ import { LiteRow, LiteRowGroup } from '@/components/lite/LiteRow';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 import { API } from '@/config/constants';
 import { useCurrency } from '@/hooks/useCurrency';
+import { joinCurrency } from '@/utils/currencyUnits';
 
 import { formatLiteDate } from '@/utils/liteDate';
 import { liteStatus, type LiteAction } from '@/utils/liteStatus';
@@ -224,7 +225,7 @@ export default function DashboardLite() {
           >
             {trialInfo?.requires_payment
               ? t('lite.action.tryPaid', {
-                  price: `${formatAmount(trialInfo.price_rubles)} ${currencySymbol}`,
+                  price: joinCurrency(formatAmount(trialInfo.price_rubles), currencySymbol),
                 })
               : t('lite.action.tryFree')}
           </button>
@@ -244,7 +245,6 @@ export default function DashboardLite() {
         <LiteRowGroup>
           {subscription && (
             <LiteRow
-              to={`/connection?sub=${subscription.id}`}
               label={t('lite.rows.devices', 'Устройства')}
               value={
                 subscription.device_limit > 0
@@ -265,7 +265,7 @@ export default function DashboardLite() {
           <LiteRow
             to="/balance"
             label={t('lite.rows.balance', 'Баланс')}
-            value={`${formatAmount(balance?.balance_rubles ?? 0)} ${currencySymbol}`}
+            value={joinCurrency(formatAmount(balance?.balance_rubles ?? 0), currencySymbol)}
           />
           {subscription && (
             <LiteRow
@@ -279,7 +279,6 @@ export default function DashboardLite() {
               label={t('lite.rows.buyAnother', 'Купить ещё тариф')}
             />
           )}
-          <LiteRow to="/support" label={t('lite.rows.support', 'Поддержка')} />
         </LiteRowGroup>
       </div>
 

@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { balanceApi } from '../api/balance';
 import { useAuthStore } from '../store/auth';
 import { useCurrency } from '../hooks/useCurrency';
+import { joinCurrency } from '@/utils/currencyUnits';
 import { useHaptic } from '@/platform';
 import { Spinner } from '@/components/ui/Spinner';
 import { AnimatedCheckmark } from '@/components/ui/AnimatedCheckmark';
@@ -29,7 +30,7 @@ function AmountDisplay({ amountKopeks, label }: { amountKopeks: number; label: s
     <div className="mt-4 rounded-xl bg-dark-800/50 px-6 py-4">
       <p className="text-xs text-dark-400">{label}</p>
       <p className="mt-1 text-2xl font-bold text-dark-50">
-        {formatAmount(amountRubles)} <span className="text-lg text-dark-400">{currencySymbol}</span>
+        {joinCurrency(formatAmount(amountRubles), currencySymbol)}
       </p>
     </div>
   );

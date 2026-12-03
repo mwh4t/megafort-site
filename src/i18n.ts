@@ -24,6 +24,10 @@ async function loadLanguage(lng: string): Promise<void> {
 
   const mod = await loader();
   i18n.addResourceBundle(lng, 'translation', mod.default, true, true);
+  if (lng === 'ru') {
+    const { default: megafort } = await import('./locales/megafort.ru.json');
+    i18n.addResourceBundle(lng, 'translation', megafort, true, true);
+  }
   loadedLanguages.add(lng);
 }
 

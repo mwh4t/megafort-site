@@ -1,0 +1,182 @@
+{
+  "nav": {
+    "dashboard": "главная",
+    "subscription": "подписки",
+    "balance": "баланс",
+    "referral": "пригласить",
+    "support": "помощь",
+    "profile": "настройки",
+    "logout": "выйти",
+    "contests": "конкурсы",
+    "polls": "опросы",
+    "info": "о сервисе",
+    "wheel": "колесо удачи",
+    "menu": "ещё",
+    "closeMenu": "закрыть",
+    "gift": "подарить подписку",
+    "navigation": "навигация"
+  },
+  "auth": {
+    "login": "вход",
+    "register": "регистрация",
+    "password": "пароль",
+    "forgotPassword": "забыли пароль?",
+    "resetPassword": "сбросить пароль",
+    "loginWithTelegram": "войти через Telegram",
+    "loginWithEmail": "войти по почте",
+    "authenticating": "входим"
+  },
+  "lite": {
+    "status": {
+      "none": "подписки пока нет",
+      "active": "подписка до {{date}}",
+      "trial": "пробник до {{date}}",
+      "expiring": "подписка закончится {{date}}",
+      "expired": "подписка закончилась {{date}}",
+      "limited": "трафик закончился",
+      "paused": "подписка на паузе",
+      "legacy": "выберите тариф",
+      "many": "ваши подписки:"
+    },
+    "action": {
+      "connect": "подключиться",
+      "renew": "продлить подписку",
+      "buy": "выбрать тариф",
+      "manage": "настроить подписку",
+      "tryFree": "попробовать бесплатно",
+      "tryPaid": "попробовать за {{price}}",
+      "chooseTariff": "выбрать тариф"
+    },
+    "traffic": {
+      "label": "трафик",
+      "used": "{{used}}/{{total}} гб",
+      "unlimited": "{{used}}/∞ гб"
+    },
+    "rows": {
+      "devices": "устройства",
+      "devicesValue": "{{used}}/{{total}}",
+      "balance": "баланс",
+      "manage": "настройки подписки",
+      "buyAnother": "купить ещё подписку",
+      "buyTraffic": "докупить трафик",
+      "buyDevices": "докупить устройства",
+      "reduceDevices": "уменьшить лимит устройств",
+      "servers": "серверы",
+      "myDevices": "мои устройства",
+      "allSettings": "все настройки",
+      "delete": "удалить подписку",
+      "plans": "тарифы",
+      "support": "помощь",
+      "copyLink": "скопировать ссылку",
+      "copied": "ссылка скопирована"
+    },
+    "error": {
+      "load": "не удалось загрузить данные",
+      "hint": "проверьте интернет и попробуйте ещё раз",
+      "retry": "повторить"
+    },
+    "subscription": { "untitled": "подписка" }
+  },
+  "balance": {
+    "title": "баланс",
+    "currentBalance": "доступно",
+    "topUp": "пополнить",
+    "topUpBalance": "пополнение баланса:",
+    "enterAmount": "введите сумму",
+    "backToBalance": "назад к балансу",
+    "paymentMethod": "способ оплаты:",
+    "selectPaymentMethod": "выберите способ оплаты:",
+    "paymentRange": "{{min}} - {{max}}",
+    "transactionHistory": "история операций:",
+    "noTransactions": "операций пока нет",
+    "deposit": "пополнение",
+    "withdrawal": "списание",
+    "subscriptionPayment": "оплата подписки",
+    "referralReward": "бонус за приглашение",
+    "refund": "возврат",
+    "errors": { "amountRange": "введите сумму от {{min}} до {{max}}" },
+    "paymentMethods": { "platega": { "description": "оплата через Platega" } },
+    "promocode": {
+      "title": "промокод:",
+      "placeholder": "введите промокод",
+      "activate": "активировать",
+      "activating": "активируем",
+      "success": "промокод активирован",
+      "balanceAdded": "на баланс начислено {{amount}}₽"
+    },
+    "topUpResult": {
+      "awaitingPayment": "ждём оплату",
+      "awaitingPaymentDesc": "подтверждение может занять несколько минут",
+      "topUpAmount": "сумма пополнения",
+      "success": "баланс пополнен",
+      "successDesc": "деньги уже на балансе",
+      "failed": "оплата не прошла",
+      "failedDesc": "попробуйте ещё раз или выберите другой способ",
+      "timeout": "подтверждение задерживается",
+      "timeoutDesc": "проверьте статус оплаты ещё раз",
+      "goToBalance": "к балансу",
+      "tryAgain": "попробовать ещё раз"
+    }
+  },
+  "subscription": {
+    "title": "подписка",
+    "currentPlan": "тариф",
+    "chooseTariff": "выберите тариф:",
+    "devices": "устройства",
+    "serversLabel": "серверы",
+    "trial": { "topUpToActivate": "пополнить баланс" }
+  },
+  "support": {
+    "title": "помощь",
+    "newTicket": "создать тикет",
+    "yourTickets": "мои тикеты:",
+    "noTickets": "тикетов пока нет",
+    "createTicket": "создать тикет",
+    "subject": "тема",
+    "subjectPlaceholder": "кратко опишите проблему",
+    "message": "сообщение",
+    "messagePlaceholder": "расскажите, что случилось",
+    "send": "отправить",
+    "reply": "ответить",
+    "sendReply": "отправить ответ",
+    "selectTicket": "выберите тикет или создайте новый"
+  },
+  "info": {
+    "title": "о сервисе",
+    "rules": "правила",
+    "privacy": "конфиденциальность",
+    "offer": "оферта",
+    "loyalty": "статусы",
+    "documentUnavailable": "документ пока недоступен"
+  },
+  "profile": {
+    "title": "настройки",
+    "accountInfo": "аккаунт:",
+    "username": "имя пользователя",
+    "name": "имя",
+    "registeredAt": "дата регистрации",
+    "emailAuth": "вход по почте:",
+    "linkEmail": "привязать почту"
+  },
+  "gift": {
+    "title": "подарить подписку",
+    "subtitle": "отправьте подписку другу",
+    "choosePeriod": "выберите срок:",
+    "chooseTariff": "выберите тариф:",
+    "recipient": "получатель",
+    "giftMessage": "поздравление",
+    "paymentMode": "способ оплаты:",
+    "fromBalance": "с баланса"
+  },
+  "referral": {
+    "title": "пригласить друга",
+    "yourLink": "ссылки для приглашения:",
+    "botLink": "ссылка на бота",
+    "cabinetLink": "ссылка на кабинет",
+    "copyLink": "скопировать",
+    "copied": "ссылка скопирована",
+    "shareButton": "поделиться",
+    "yourReferrals": "приглашённые:",
+    "noReferrals": "приглашённых пока нет"
+  }
+}

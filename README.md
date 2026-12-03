@@ -1,4 +1,10 @@
-# Bedolaga Cabinet - Web Interface
+# Megafort VPN
+
+Личный кабинет на базе [Bedolaga Cabinet](https://github.com/BEDOLAGA-DEV/bedolaga-cabinet)
+
+Соберите этот форк по инструкции «Сборка из исходников». Для упрощённой главной и меню «ещё» включите «Простой вид» в настройках кабинета Бедолаги. Русские тексты Megafort лежат в `src/locales/megafort.ru.json`
+
+## Установка Bedolaga Cabinet
 
 Веб-интерфейс личного кабинета для VPN бота на базе [Remnawave Bedolaga Telegram Bot v3.33.0+](https://github.com/BEDOLAGA-DEV/remnawave-bedolaga-telegram-bot).
 
@@ -42,7 +48,7 @@ CABINET_ALLOWED_ORIGINS=https://cabinet.example.com
 
 ### Шаг 2. Получение frontend файлов
 
-#### Вариант A: Готовый Docker образ (рекомендуется)
+#### Вариант A: Готовый Docker образ Бедолаги
 
 ```bash
 docker pull ghcr.io/bedolaga-dev/bedolaga-cabinet:latest
@@ -61,8 +67,8 @@ docker rm tmp_cabinet
 #### Вариант B: Сборка из исходников
 
 ```bash
-git clone https://github.com/BEDOLAGA-DEV/bedolaga-cabinet.git
-cd bedolaga-cabinet
+git clone https://github.com/mwh4t/megafort-cabinet.git
+cd megafort-cabinet
 cp .env.example .env
 ```
 

@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../store/auth';
 import { balanceApi } from '../api/balance';
 import { useCurrency } from '../hooks/useCurrency';
+import { joinCurrencyRange } from '@/utils/currencyUnits';
 import { API } from '../config/constants';
 import type { PaginatedResponse, Transaction } from '../types';
 
@@ -23,7 +24,7 @@ export default function Balance() {
   const { t } = useTranslation();
   const refreshUser = useAuthStore((state) => state.refreshUser);
   const queryClient = useQueryClient();
-  const { formatAmount, currencySymbol } = useCurrency();
+  const { formatAmount, formatWithCurrency, currencySymbol } = useCurrency();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const paymentHandledRef = useRef(false);
@@ -185,8 +186,7 @@ export default function Balance() {
         <Card>
           <div className="mb-2 text-sm text-dark-400">{t('balance.currentBalance')}</div>
           <div className="text-4xl font-bold text-dark-50 sm:text-5xl">
-            {formatAmount(balanceData?.balance_rubles || 0)}
-            <span className="ml-2 text-2xl text-dark-400">{currencySymbol}</span>
+            {formatWithCurrency(balanceData?.balance_rubles || 0)}
           </div>
         </Card>
       </motion.div>
@@ -317,12 +317,14 @@ export default function Balance() {
                       </div>
                     )}
                     <div className="mt-3 text-xs text-dark-400">
-                      {t('balance.paymentRange', {
-                        min: formatAmount(method.min_amount_kopeks / 100, 0),
-                        max: formatAmount(method.max_amount_kopeks / 100, 0),
-                      })}
-                      {'\u00A0'}
-                      {currencySymbol}
+                      {t(
+                        'balance.paymentRange',
+                        joinCurrencyRange(
+                          formatAmount(method.min_amount_kopeks / 100, 0),
+                          formatAmount(method.max_amount_kopeks / 100, 0),
+                          currencySymbol,
+                        ),
+                      )}
                     </div>
                   </Card>
                 );
@@ -403,9 +405,7 @@ export default function Balance() {
                                 className={`shrink-0 whitespace-nowrap text-lg font-semibold ${colorClass}`}
                               >
                                 {sign}
-                                {formatAmount(displayAmount)}
-                                {'\u00A0'}
-                                {currencySymbol}
+                                {formatWithCurrency(displayAmount)}
                               </div>
                             </div>
                             {/* Почта, ник, номер счёта — без пробелов, переносятся где угодно. */}

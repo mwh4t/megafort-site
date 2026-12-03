@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { currencyApi, type ExchangeRates } from '../api/currency';
-import { FALLBACK_RATES, RIALS_PER_TOMAN } from '../utils/currencyUnits';
+import { FALLBACK_RATES, joinCurrency, RIALS_PER_TOMAN } from '../utils/currencyUnits';
 import { setExchangeRates as setGlobalExchangeRates } from '../utils/format';
 import { formatDecimal } from '../utils/formatNumber';
 import { uiLocale } from '../utils/uiLocale';
@@ -74,17 +74,15 @@ export function useCurrency() {
   // Format amount with currency symbol
   const formatWithCurrency = useCallback(
     (rubAmount: number, decimals: number = 2): string => {
-      return `${formatAmount(rubAmount, decimals)}\u00A0${currencySymbol}`;
+      return joinCurrency(formatAmount(rubAmount, decimals), currencySymbol);
     },
     [formatAmount, currencySymbol],
   );
 
   // Format amount with + sign (for earnings/bonuses)
   const formatPositive = useCallback(
-    (rubAmount: number, decimals: number = 2): string => {
-      return `+${formatAmount(rubAmount, decimals)}\u00A0${currencySymbol}`;
-    },
-    [formatAmount, currencySymbol],
+    (rubAmount: number, decimals: number = 2) => `+${formatWithCurrency(rubAmount, decimals)}`,
+    [formatWithCurrency],
   );
 
   // Get raw converted amount (for calculations)

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 
@@ -9,6 +9,8 @@ import { Card } from '@/components/data-display/Card';
 import { staggerContainer, staggerItem } from '@/components/motion/transitions';
 import PaymentMethodIcon from '@/components/PaymentMethodIcon';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
+import { BackIcon } from '@/components/icons';
+import { joinCurrencyRange } from '@/utils/currencyUnits';
 
 export default function TopUpMethodSelect() {
   const { t } = useTranslation();
@@ -39,6 +41,13 @@ export default function TopUpMethodSelect() {
       animate="animate"
     >
       <motion.div variants={staggerItem}>
+        <Link
+          to="/balance"
+          className="mb-3 inline-flex items-center gap-2 text-sm text-dark-400 hover:text-dark-100"
+        >
+          <BackIcon className="h-4 w-4" />
+          {t('balance.backToBalance', t('balance.topUpResult.goToBalance'))}
+        </Link>
         <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">
           {t('balance.selectPaymentMethod')}
         </h1>
@@ -84,10 +93,14 @@ export default function TopUpMethodSelect() {
                       </div>
                     )}
                     <div className="mt-3 text-xs text-dark-400">
-                      {formatAmount(method.min_amount_kopeks / 100, 0)} –{' '}
-                      {formatAmount(method.max_amount_kopeks / 100, 0)}
-                      {'\u00A0'}
-                      {currencySymbol}
+                      {t(
+                        'balance.paymentRange',
+                        joinCurrencyRange(
+                          formatAmount(method.min_amount_kopeks / 100, 0),
+                          formatAmount(method.max_amount_kopeks / 100, 0),
+                          currencySymbol,
+                        ),
+                      )}
                     </div>
                   </Card>
                 );

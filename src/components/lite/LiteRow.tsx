@@ -16,7 +16,7 @@ interface LiteRowContentProps {
   value?: ReactNode;
 }
 
-function RowBody({ label, value }: LiteRowContentProps) {
+function RowBody({ label, value, actionable }: LiteRowContentProps & { actionable?: boolean }) {
   return (
     <>
       <span className="min-w-0 flex-1 truncate text-[15px]">{label}</span>
@@ -24,7 +24,7 @@ function RowBody({ label, value }: LiteRowContentProps) {
         {value !== undefined && (
           <span className="text-[15px] tabular-nums text-dark-400">{value}</span>
         )}
-        <ChevronRightIcon className="h-4 w-4 text-dark-500" />
+        {actionable && <ChevronRightIcon className="h-4 w-4 text-dark-500" />}
       </span>
     </>
   );
@@ -37,6 +37,7 @@ type LiteRowProps = LiteRowContentProps &
     // в никуда: `<a href="#">` с preventDefault читается скринридером как
     // переход и ломает переход по Tab к настоящей навигации.
     | { to?: never; onClick: () => void }
+    | { to?: never; onClick?: never }
   );
 
 /**
@@ -52,15 +53,19 @@ export function LiteRow({ label, value, ...rest }: LiteRowProps) {
   if (rest.to !== undefined) {
     return (
       <Link to={rest.to} className={ROW_CLASS}>
-        <RowBody label={label} value={value} />
+        <RowBody label={label} value={value} actionable />
       </Link>
     );
   }
 
-  return (
+  return rest.onClick ? (
     <button type="button" onClick={rest.onClick} className={ROW_CLASS}>
-      <RowBody label={label} value={value} />
+      <RowBody label={label} value={value} actionable />
     </button>
+  ) : (
+    <div className="flex w-full items-center justify-between gap-4 py-4 text-dark-100">
+      <RowBody label={label} value={value} />
+    </div>
   );
 }
 

@@ -47,8 +47,8 @@ function slotItems({ wheelEnabled, referralEnabled }: MobileNavFlags): readonly 
 }
 
 export function mobileNavItems(flags: MobileNavFlags): readonly MobileNavItem[] {
-  const head = flags.lite ? [DASHBOARD, BALANCE] : [DASHBOARD, SUBSCRIPTION, BALANCE];
-  return [...head, ...slotItems(flags), SUPPORT];
+  if (flags.lite) return [DASHBOARD, BALANCE, SUPPORT];
+  return [DASHBOARD, SUBSCRIPTION, BALANCE, ...slotItems(flags), SUPPORT];
 }
 
 function withoutTrailingSlash(pathname: string): string {

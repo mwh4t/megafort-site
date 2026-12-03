@@ -38,16 +38,20 @@ export default defineConfig(({ mode }) => {
   // Переменные из .env и из окружения сборки (Docker передаёт их через ENV);
   // окружение сильнее файла — как и у самого Vite.
   const env = { ...loadEnv(mode, import.meta.dirname, 'VITE_'), ...process.env };
+  const appName = env.VITE_APP_NAME || 'Megafort VPN';
+  const appLogo = env.VITE_APP_LOGO || 'M';
   return {
     plugins: [
       react(),
       brandingHtml({
-        name: env.VITE_APP_NAME ?? '',
+        name: appName,
         apiUrl: env.VITE_API_URL ?? '',
       }),
     ],
     define: {
       __APP_VERSION__: JSON.stringify(packageJson.version),
+      'import.meta.env.VITE_APP_NAME': JSON.stringify(appName),
+      'import.meta.env.VITE_APP_LOGO': JSON.stringify(appLogo),
     },
     resolve: {
       alias: {

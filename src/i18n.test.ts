@@ -38,6 +38,16 @@ describe('готовность словарей', () => {
     const { i18nReady } = await import('./i18n');
     await expect(i18nReady).resolves.toBeUndefined();
   });
+
+  it('загружает подписи megafort вместе с основным русским словарём', async () => {
+    const { default: i18n, i18nReady } = await import('./i18n');
+    await i18nReady;
+    const ru = i18n.getFixedT('ru');
+    expect(ru('nav.menu')).toBe('ещё');
+    expect(ru('lite.traffic.unlimited', { used: 6.1 })).toBe('6.1/∞ гб');
+    expect(ru('lite.traffic.used', { used: 6.1, total: 10 })).toBe('6.1/10 гб');
+    expect(ru('admin.nav.title')).not.toBe('admin.nav.title');
+  });
 });
 
 describe('точка входа', () => {

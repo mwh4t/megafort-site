@@ -12,7 +12,7 @@ const language = vi.hoisted(() => ({ value: 'fa' }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     i18n: { language: language.value },
-    t: () => fa.common.currency,
+    t: () => (language.value === 'ru' ? '₽' : fa.common.currency),
   }),
 }));
 const rates = { USD: 100, CNY: 10, IRR: 0.001 };
@@ -41,6 +41,12 @@ it('uses tomans for Persian display and converts typed tomans back to RUB', () =
 it('formats landing prices in the same toman unit as the hook', () => {
   const result = hook();
   expect(formatPrice(5000, 'fa')).toBe(result.current.formatWithCurrency(50));
+});
+it('keeps rubles next to the amount in the cabinet and on public pages', () => {
+  const result = hook('ru');
+  expect(result.current.formatWithCurrency(220, 0)).toBe('220₽');
+  expect(result.current.formatPositive(220, 0)).toBe('+220₽');
+  expect(formatPrice(22000, 'ru')).toBe('220,00₽');
 });
 it.each([
   ['ru', 50],
