@@ -20,6 +20,7 @@ interface TelegramLoginButtonProps {
 
 const SCRIPT_LOAD_TIMEOUT_MS = 2000;
 const DEEPLINK_POLL_INTERVAL_MS = 2500;
+const BOT_ONLY = import.meta.env.VITE_TELEGRAM_LOGIN_MODE === 'bot';
 
 export default function TelegramLoginButton({ referralCode }: TelegramLoginButtonProps) {
   const { t } = useTranslation();
@@ -64,7 +65,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
 
   const botUsername =
     widgetConfig?.bot_username || import.meta.env.VITE_TELEGRAM_BOT_USERNAME || '';
-  const isOIDC = Boolean(widgetConfig?.oidc_enabled && widgetConfig?.oidc_client_id);
+  const isOIDC = !BOT_ONLY && Boolean(widgetConfig?.oidc_enabled && widgetConfig?.oidc_client_id);
 
   // OIDC callback handler
   const handleOIDCCallbackRef =
@@ -189,6 +190,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
     // пользователь получил бы пустое место вместо виджета.
     // consent.pending — по той же причине: пока показан экран согласия, контейнера нет.
     if (
+      BOT_ONLY ||
       showDeepLinkUI ||
       consent.pending ||
       isOIDC ||
@@ -276,6 +278,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
     loginWithTelegramWidget,
     navigate,
     handleScriptFailed,
+    t,
   ]);
 
   // Deep link auth: request token and start polling with recursive setTimeout
@@ -590,7 +593,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
             }}
             className="text-xs text-dark-400 underline decoration-dotted transition-colors hover:text-dark-300"
           >
-            {t('auth.backToWidget')}
+            {BOT_ONLY ? t('common.back') : t('auth.backToWidget')}
           </button>
         )}
       </div>
@@ -600,7 +603,7 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
   // Normal widget UI (when script loads successfully)
   return (
     <div className="flex flex-col items-center space-y-4">
-      {isOIDC ? (
+      {BOT_ONLY ? null : isOIDC ? (
         <div className="flex flex-col items-center space-y-2">
           <button
             type="button"
@@ -648,11 +651,13 @@ export default function TelegramLoginButton({ referralCode }: TelegramLoginButto
         </a>
       )}
 
-      <div className="flex w-full max-w-xs items-center gap-3">
-        <div className="h-px flex-1 bg-dark-700" />
-        <span className="text-[11px] text-dark-500">{t('common.or')}</span>
-        <div className="h-px flex-1 bg-dark-700" />
-      </div>
+      {!BOT_ONLY && (
+        <div className="flex w-full max-w-xs items-center gap-3">
+          <div className="h-px flex-1 bg-dark-700" />
+          <span className="text-[11px] text-dark-500">{t('common.or')}</span>
+          <div className="h-px flex-1 bg-dark-700" />
+        </div>
+      )}
 
       {/* Manual opt-in: same deep-link flow used as the anti-block fallback,
           offered here as an explicit equal alternative to the widget for

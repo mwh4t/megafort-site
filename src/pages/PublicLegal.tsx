@@ -7,7 +7,7 @@ import { formatContent } from '../utils/legalContent';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { Skeleton, SkeletonGroup } from '@/components/ui/skeleton';
 
-export type PublicLegalDoc = 'offer' | 'privacy' | 'recurrent';
+export type PublicLegalDoc = 'offer' | 'privacy' | 'rules' | 'recurrent';
 
 interface PublicLegalProps {
   doc: PublicLegalDoc;
@@ -33,6 +33,12 @@ const DOC_CONFIG: Record<
     titleKey: 'footer.privacy',
     titleFallback: 'Политика конфиденциальности',
     fetch: infoApi.getPrivacyPolicy,
+  },
+  rules: {
+    queryKey: 'public-rules',
+    titleKey: 'footer.rules',
+    titleFallback: 'Правила сервиса',
+    fetch: infoApi.getRules,
   },
   recurrent: {
     queryKey: 'recurrent-payments',
@@ -76,7 +82,7 @@ export default function PublicLegal({ doc }: PublicLegalProps) {
             {t('info.documentUnavailable', 'Документ пока недоступен.')}
           </div>
         ) : (
-          <div className="bento-card prose prose-invert max-w-none">
+          <div className="bento-card prose prose-invert max-w-none text-base">
             <div dangerouslySetInnerHTML={{ __html: formatContent(data.content) }} />
             {data.updated_at && (
               <p className="mt-4 text-xs text-dark-500">

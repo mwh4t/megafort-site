@@ -136,12 +136,6 @@ export default function Login() {
   });
   const isEmailAuthEnabled = emailAuthConfig?.enabled ?? true;
 
-  const { data: footerEnabled } = useQuery({
-    queryKey: ['footer-enabled'],
-    queryFn: brandingApi.getFooterEnabled,
-    staleTime: 60000,
-  });
-
   // Fetch enabled OAuth providers
   const { data: oauthData } = useQuery({
     queryKey: ['oauth-providers'],
@@ -448,6 +442,9 @@ export default function Login() {
             )}
           </div>
           {appName && <h1 className="text-2xl font-bold text-dark-50">{appName}</h1>}
+          <p className="mt-2 text-base text-dark-400">
+            {t('auth.megafortEntry', 'Manage your subscription and devices')}
+          </p>
 
           {/* Referral Banner */}
           {referralCode && isEmailAuthEnabled && (
@@ -834,7 +831,15 @@ export default function Login() {
             )}
           </div>
         )}
-        {footerEnabled && <LegalFooter className="pt-1" />}
+        <div className="space-y-3 pt-1 text-center">
+          <a
+            href="https://t.me/megafort_vpn_bot"
+            className="text-sm font-medium text-accent-400 transition-colors hover:text-accent-300"
+          >
+            {t('auth.megafortBot', 'Open the Telegram bot')}
+          </a>
+          <LegalFooter />
+        </div>
       </div>
     </div>
   );

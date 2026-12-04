@@ -9,7 +9,7 @@ interface LegalLink {
 const LINKS: LegalLink[] = [
   { href: '/offer', labelKey: 'footer.offer', fallback: 'Публичная оферта' },
   { href: '/privacy', labelKey: 'footer.privacy', fallback: 'Политика конфиденциальности' },
-  { href: '/recurrent-payments', labelKey: 'footer.recurrent', fallback: 'Рекуррентные платежи' },
+  { href: '/rules', labelKey: 'footer.rules', fallback: 'Правила сервиса' },
 ];
 
 interface LegalFooterProps {
@@ -23,7 +23,7 @@ export default function LegalFooter({ className = '' }: LegalFooterProps) {
     // Ссылки разведены зазором, без «·» между ними: на узком экране ряд
     // переносится, и точка оставалась висеть в конце первой строки.
     <footer
-      className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[11px] leading-relaxed text-dark-500 ${className}`}
+      className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-sm leading-relaxed text-dark-400 ${className}`}
     >
       {LINKS.map((link) => (
         <a

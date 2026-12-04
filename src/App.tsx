@@ -307,6 +307,10 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/offer" element={<PublicLegal doc="offer" />} />
         <Route path="/privacy" element={<PublicLegal doc="privacy" />} />
+        <Route path="/rules" element={<PublicLegal doc="rules" />} />
+        <Route path="/offer.html" element={<Navigate to="/offer" replace />} />
+        <Route path="/terms.html" element={<Navigate to="/offer" replace />} />
+        <Route path="/privacy.html" element={<Navigate to="/privacy" replace />} />
         <Route path="/recurrent-payments" element={<PublicLegal doc="recurrent" />} />
         <Route
           path="/merge/:mergeToken"

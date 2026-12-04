@@ -24,6 +24,9 @@
     "resetPassword": "сбросить пароль",
     "loginWithTelegram": "войти через Telegram",
     "loginWithEmail": "войти по почте",
+    "loginWithBot": "войти через бота",
+    "megafortEntry": "управление подпиской и устройствами",
+    "megafortBot": "открыть бота в Telegram",
     "authenticating": "входим"
   },
   "lite": {
@@ -140,6 +143,11 @@
     "reply": "ответить",
     "sendReply": "отправить ответ",
     "selectTicket": "выберите тикет или создайте новый"
+  },
+  "footer": {
+    "offer": "публичная оферта",
+    "privacy": "политика конфиденциальности",
+    "rules": "правила сервиса"
   },
   "info": {
     "title": "о сервисе",
