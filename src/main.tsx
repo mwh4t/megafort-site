@@ -22,6 +22,7 @@ import { clearStaleSessionIfNeeded } from './utils/token';
 import { installEncodingSurrogateGuard } from './utils/installEncodingSurrogateGuard';
 import { getTelegramInitData } from './utils/telegramInitData';
 import { useAuthStore } from './store/auth';
+import App from './App';
 import { AppWithNavigator } from './AppWithNavigator';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { initLogoPreload } from './api/branding';
@@ -174,7 +175,9 @@ void Promise.all([i18nReady, telegramLanguageReady, themeColorsReady]).then(() =
     <React.StrictMode>
       <ErrorBoundary level="app">
         <QueryClientProvider client={queryClient}>
-          <AppWithNavigator />
+          <AppWithNavigator>
+            <App />
+          </AppWithNavigator>
         </QueryClientProvider>
       </ErrorBoundary>
     </React.StrictMode>,

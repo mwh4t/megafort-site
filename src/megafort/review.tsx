@@ -1,0 +1,407 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AxiosError } from 'axios';
+import type { ReactNode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { Link, Navigate, Route, Routes, useSearchParams } from 'react-router';
+import { AppWithNavigator } from '../AppWithNavigator';
+import { apiClient } from '../api/client';
+import Layout from '../components/layout/Layout';
+import i18n, { i18nReady } from '../i18n';
+import Balance from '../pages/Balance';
+import DashboardLite from '../pages/DashboardLite';
+import RenewSubscription from '../pages/RenewSubscription';
+import SubscriptionScreen from '../pages/SubscriptionScreen';
+import TopUpAmount from '../pages/TopUpAmount';
+import TopUpMethodSelect from '../pages/TopUpMethodSelect';
+import { useAuthStore } from '../store/auth';
+import type { PaymentMethod, RenewalOption, Subscription, Transaction, User } from '../types';
+import '../styles/globals.css';
+
+const at = new Date();
+const until = new Date(at.getTime() + 26 * 86400_000);
+const balance = { balance_kopeks: 20000, balance_rubles: 200 };
+const user: User = {
+  id: 1,
+  telegram_id: null,
+  username: null,
+  first_name: 'тестовый аккаунт',
+  last_name: null,
+  email: null,
+  email_verified: false,
+  ...balance,
+  referral_code: null,
+  language: 'ru',
+  created_at: at.toISOString(),
+  auth_type: 'telegram',
+};
+const subscription: Subscription = {
+  id: 1,
+  status: 'active',
+  is_trial: false,
+  start_date: at.toISOString(),
+  end_date: until.toISOString(),
+  days_left: 26,
+  hours_left: 0,
+  minutes_left: 0,
+  time_left_display: '26 дней',
+  traffic_limit_gb: 200,
+  traffic_used_gb: 6.1,
+  traffic_used_percent: 3.05,
+  device_limit: 5,
+  connected_squads: [],
+  servers: [],
+  autopay_enabled: false,
+  autopay_days_before: 0,
+  subscription_url: null,
+  hide_subscription_link: true,
+  is_active: true,
+  is_expired: false,
+  is_limited: false,
+  tariff_id: 1,
+  tariff_name: 'стандарт',
+};
+const transaction: Transaction = {
+  id: 1,
+  type: 'deposit',
+  amount_kopeks: balance.balance_kopeks,
+  amount_rubles: balance.balance_rubles,
+  description: 'пример пополнения через СБП',
+  payment_method: 'platega',
+  is_completed: true,
+  created_at: at.toISOString(),
+  completed_at: at.toISOString(),
+};
+const transactions = [transaction];
+const renewalOptions: RenewalOption[] = [
+  [30, 120],
+  [90, 330],
+  [180, 620],
+  [365, 1200],
+].map(([days, price]) => ({
+  period_days: days,
+  price_kopeks: price * 100,
+  price_rubles: price,
+  discount_percent: 0,
+  original_price_kopeks: null,
+}));
+const methods: PaymentMethod[] = [
+  {
+    id: 'platega',
+    name: 'СБП',
+    description: 'пример оплаты через Платегу',
+    min_amount_kopeks: 20000,
+    max_amount_kopeks: 200000,
+    is_available: true,
+    quick_amounts: [20000, 50000, 100000, 200000],
+    options: [{ id: '2', name: 'СБП' }],
+    open_url_direct: true,
+  },
+];
+const responses: Readonly<Record<string, unknown>> = {
+  '/cabinet/auth/me': user,
+  '/cabinet/auth/me/avatar': { photo_url: null },
+  '/cabinet/auth/me/is-admin': { is_admin: false },
+  '/cabinet/branding': {
+    name: 'Megafort VPN',
+    logo_letter: 'M',
+    logo_url: null,
+    has_custom_logo: false,
+  },
+  '/cabinet/branding/lite-mode': { enabled: true },
+  '/cabinet/branding/animation': { enabled: false },
+  '/cabinet/branding/gift-enabled': { enabled: false },
+  '/cabinet/balance': balance,
+  '/cabinet/balance/payment-methods': methods,
+  '/cabinet/subscription': { has_subscription: true, subscription },
+  '/cabinet/subscription/renewal-options': renewalOptions,
+  '/cabinet/subscription/platega-recurrent': { status: 'none' },
+  '/cabinet/subscription/lava-recurrent': { status: 'none' },
+  '/cabinet/subscription/cashera-recurrent': { status: 'none' },
+  '/cabinet/subscription/devices': {
+    total: 2,
+    device_limit: 5,
+    devices: [
+      { hwid: 'sample-ios', platform: 'iOS', device_model: 'iPhone', created_at: at.toISOString() },
+      {
+        hwid: 'sample-desktop',
+        platform: 'macOS',
+        device_model: 'Mac',
+        created_at: at.toISOString(),
+      },
+    ],
+  },
+};
+
+// All review requests end here, including writes and unknown routes.
+apiClient.interceptors.request.clear();
+apiClient.interceptors.response.clear();
+apiClient.defaults.adapter = async (config) => {
+  const url = config.url ?? '';
+  const method = config.method?.toLowerCase();
+  const body =
+    method === 'post' && typeof config.data === 'string'
+      ? (JSON.parse(config.data) as Record<string, unknown>)
+      : {};
+  let data: unknown;
+  if (method === 'get') {
+    data = responses[url];
+    if (url === '/cabinet/subscriptions') {
+      data = {
+        multi_tariff_enabled: false,
+        subscriptions: [{ ...subscription, subscription_crypto_link: null }],
+      };
+    } else if (url === '/cabinet/balance/transactions') {
+      data = {
+        items: [...transactions],
+        total: transactions.length,
+        page: 1,
+        per_page: 20,
+        pages: 1,
+      };
+    } else if (url === '/cabinet/subscription/purchase-options') {
+      data = {
+        ...balance,
+        sales_mode: 'tariffs',
+        platega_recurrent_enabled: false,
+        lava_recurrent_enabled: false,
+        cashera_recurrent_enabled: false,
+      };
+    }
+  }
+  if (method === 'post' && url === '/cabinet/balance/topup') {
+    const amount = Number(body.amount_kopeks);
+    if (
+      body.payment_method === 'platega' &&
+      Number.isInteger(amount) &&
+      amount >= 20000 &&
+      amount <= 200000
+    ) {
+      data = {
+        payment_id: 'review-example',
+        payment_url: new URL(`/review/payment-example?amount=${amount / 100}`, location.origin)
+          .href,
+        status: 'pending',
+        amount_kopeks: amount,
+        amount_rubles: amount / 100,
+        expires_at: null,
+      };
+    }
+  }
+  if (method === 'post' && url === '/cabinet/subscription/renew') {
+    const option = renewalOptions.find((item) => item.period_days === body.period_days);
+    if (
+      option &&
+      subscription.end_date === body.expected_end_date &&
+      option.price_kopeks <= balance.balance_kopeks
+    ) {
+      balance.balance_kopeks -= option.price_kopeks;
+      balance.balance_rubles = balance.balance_kopeks / 100;
+      subscription.days_left += option.period_days;
+      subscription.end_date = new Date(
+        Date.parse(subscription.end_date) + option.period_days * 86400_000,
+      ).toISOString();
+      subscription.time_left_display = `${subscription.days_left} дней`;
+      transactions.unshift({
+        ...transaction,
+        id: transactions.length + 1,
+        type: 'subscription_payment',
+        description: 'пример продления подписки',
+        payment_method: null,
+        amount_kopeks: -option.price_kopeks,
+        amount_rubles: -option.price_rubles,
+      });
+      data = {
+        message: 'подписка продлена в демо',
+        new_end_date: subscription.end_date,
+        amount_paid_kopeks: option.price_kopeks,
+      };
+    }
+  }
+  if (data === undefined) {
+    const response = {
+      data: { detail: 'действие недоступно в демо' },
+      status: 404,
+      statusText: 'Not Found',
+      headers: {},
+      config,
+    };
+    throw new AxiosError(
+      'Review fixture is unavailable',
+      'ERR_BAD_REQUEST',
+      config,
+      undefined,
+      response,
+    );
+  }
+  return { data, status: 200, statusText: 'OK', headers: {}, config };
+};
+
+function ReviewPage({ children }: { children: ReactNode }) {
+  return (
+    <Layout>
+      <aside className="mb-5 rounded-xl border border-primary-500/30 bg-primary-500/10 px-4 py-3 text-sm">
+        демо кабинета · тестовые данные и пример оплаты
+        <a href="/" className="ml-3 underline">
+          на сайт
+        </a>
+      </aside>
+      {children}
+    </Layout>
+  );
+}
+
+function PaymentExample() {
+  const [query] = useSearchParams();
+  const amount = Number(query.get('amount'));
+  const valid = Number.isFinite(amount) && amount >= 200 && amount <= 2000;
+  return (
+    <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-dark-700 p-6">
+      <h1 className="text-2xl font-semibold">пример оплаты через сбп</h1>
+      {valid && <p className="text-lg">сумма · {new Intl.NumberFormat('ru').format(amount)}₽</p>}
+      <p>деньги в демо не списываются</p>
+      <Link to="/balance" className="text-primary-400 underline">
+        к балансу
+      </Link>
+    </section>
+  );
+}
+
+function ReviewDetails({ section }: { section: 'support' | 'connection' | 'other' }) {
+  const content = {
+    support: ['помощь', 'по подключению и оплате можно написать через раздел «помощь» в боте'],
+    connection: [
+      'подключение',
+      'в рабочей подписке здесь выбирают приложение и получают ссылку для подключения',
+    ],
+    other: [
+      'раздел недоступен в демо',
+      'можно посмотреть подписку, продление, баланс и пример оплаты',
+    ],
+  }[section];
+  return (
+    <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-dark-700 p-6">
+      <h1 className="text-2xl font-semibold">{content[0]}</h1>
+      <p>{content[1]}</p>
+      {section === 'support' && (
+        <a href="https://t.me/megafort_vpn_bot" className="block text-primary-400 underline">
+          открыть бота
+        </a>
+      )}
+      <Link to="/" className="text-primary-400 underline">
+        к главной
+      </Link>
+    </section>
+  );
+}
+
+function ReviewRoutes() {
+  return (
+    <Routes>
+      <Route
+        path="/"
+        element={
+          <ReviewPage>
+            <DashboardLite />
+          </ReviewPage>
+        }
+      />
+      <Route path="/subscriptions" element={<Navigate to="/subscriptions/1" replace />} />
+      <Route
+        path="/subscriptions/:subscriptionId"
+        element={
+          <ReviewPage>
+            <SubscriptionScreen />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="/subscriptions/:subscriptionId/renew"
+        element={
+          <ReviewPage>
+            <RenewSubscription />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="/balance"
+        element={
+          <ReviewPage>
+            <Balance />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="/balance/top-up"
+        element={
+          <ReviewPage>
+            <TopUpMethodSelect />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="/balance/top-up/:methodId"
+        element={
+          <ReviewPage>
+            <TopUpAmount />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="/payment-example"
+        element={
+          <ReviewPage>
+            <PaymentExample />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="/connection"
+        element={
+          <ReviewPage>
+            <ReviewDetails section="connection" />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="/support"
+        element={
+          <ReviewPage>
+            <ReviewDetails section="support" />
+          </ReviewPage>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <ReviewPage>
+            <ReviewDetails section="other" />
+          </ReviewPage>
+        }
+      />
+    </Routes>
+  );
+}
+
+const client = new QueryClient({
+  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
+});
+useAuthStore.persist.setOptions({ name: 'megafort-review-auth' });
+useAuthStore.setState({
+  user,
+  isAuthenticated: true,
+  isLoading: false,
+  isAdmin: false,
+  accessToken: null,
+  refreshToken: null,
+});
+void i18nReady
+  .then(() => i18n.changeLanguage('ru'))
+  .then(() => {
+    createRoot(document.getElementById('root')!).render(
+      <QueryClientProvider client={client}>
+        <AppWithNavigator basename="/review">
+          <ReviewRoutes />
+        </AppWithNavigator>
+      </QueryClientProvider>,
+    );
+  });

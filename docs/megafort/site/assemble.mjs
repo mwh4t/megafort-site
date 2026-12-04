@@ -1,0 +1,63 @@
+import { cp, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const source = dirname(fileURLToPath(import.meta.url));
+const outArg = process.argv[2];
+if (!outArg) throw new Error('Provide a new output directory');
+const out = resolve(outArg);
+const review = resolve(source, '../../../dist-review');
+await mkdir(out);
+await mkdir(join(out, 'documents'));
+for (const file of ['index.html', 'site.css']) {
+  await cp(join(source, file), join(out, file));
+}
+await cp(review, join(out, 'review'), { recursive: true, errorOnExist: true });
+await rename(join(out, 'review/review.html'), join(out, 'review/index.html'));
+
+const titles = {
+  offer: 'публичная оферта',
+  privacy: 'политика конфиденциальности',
+  rules: 'правила сервиса',
+};
+const notice = {
+  offer: 'Управление подпиской и оплата доступны в боте Megafort. На сайте открыт демонстрационный кабинет с тестовыми данными',
+  privacy: 'Эта политика описывает обработку данных в боте Megafort. Демонстрационный кабинет на сайте использует тестовый аккаунт без подключения к базе клиентов и кассе',
+};
+
+function paragraph(block) {
+  const heading = block.match(/^<b>([^<]*)<\/b>$/);
+  if (heading) return `<h2>${heading[1]}</h2>`;
+  const lines = block.split('\n');
+  if (lines.every((line) => line.startsWith('• '))) {
+    return `<ul>${lines.map((line) => `<li>${line.slice(2)}</li>`).join('')}</ul>`;
+  }
+  return `<p>${block}</p>`;
+}
+
+for (const [doc, title] of Object.entries(titles)) {
+  const raw = await readFile(join(source, '..', `${doc}.html`), 'utf8');
+  const blocks = raw.trim().split(/\n\s*\n/);
+  if (doc === 'offer') {
+    blocks[0] = `Megafort предоставляет доступ к защищённому подключению к интернету по подписке. ${notice.offer}. <a href="https://t.me/megafort_vpn_bot">открыть бота</a>`;
+  } else if (doc === 'privacy') {
+    blocks[0] = notice.privacy;
+  }
+  await writeFile(join(out, 'documents', `${doc}.html`), `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} · Megafort</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="shell site-head"><a class="brand" href="/"><span aria-hidden="true">M</span> Megafort VPN</a></header>
+  <main class="shell legal">
+    <h1>${title}</h1>
+    ${blocks.map(paragraph).join('\n    ')}
+  </main>
+</body>
+</html>
+`);
+}

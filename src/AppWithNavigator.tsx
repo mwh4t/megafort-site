@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, type ReactNode } from 'react';
 import { BrowserRouter, useLocation, useNavigate, useNavigationType } from 'react-router';
 import {
   showBackButton,
@@ -9,7 +9,6 @@ import {
 } from '@telegram-apps/sdk-react';
 import { useQuery } from '@tanstack/react-query';
 import Twemoji from '@/lib/twemoji';
-import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PlatformProvider } from './platform/PlatformProvider';
 import { ThemeColorsProvider } from './providers/ThemeColorsProvider';
@@ -224,11 +223,17 @@ function StartParamNavigator() {
   return null;
 }
 
-export function AppWithNavigator() {
+export function AppWithNavigator({
+  basename,
+  children,
+}: {
+  basename?: string;
+  children: ReactNode;
+}) {
   const isTelegram = isInTelegramWebApp();
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       {isTelegram && <TelegramBackButton />}
       {isTelegram && <StartParamNavigator />}
       <ErrorBoundary level="page">
@@ -238,9 +243,7 @@ export function AppWithNavigator() {
             <TooltipProvider>
               <ToastProvider>
                 <WebSocketProvider>
-                  <Twemoji options={TWEMOJI_OPTIONS}>
-                    <App />
-                  </Twemoji>
+                  <Twemoji options={TWEMOJI_OPTIONS}>{children}</Twemoji>
                 </WebSocketProvider>
               </ToastProvider>
             </TooltipProvider>

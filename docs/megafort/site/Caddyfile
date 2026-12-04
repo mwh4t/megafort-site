@@ -1,0 +1,57 @@
+:80 {
+	encode zstd gzip
+	root * /srv
+	header {
+		-X-Powered-By
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+	}
+
+	@write not method GET HEAD
+	respond @write 405
+
+	redir /terms.html /offer 308
+	redir /offer.html /offer 308
+	redir /privacy.html /privacy 308
+	redir /rules.html /rules 308
+	redir /rules/ /rules 308
+	redir /cabinet /review/ 308
+	redir /cabinet/ /review/ 308
+	redir /review /review/ 308
+
+	@legal path /offer /privacy /rules
+	handle @legal {
+		rewrite * /documents{path}.html
+		file_server {
+			disable_canonical_uris
+		}
+	}
+
+	handle /review/* {
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+			X-Robots-Tag "noindex, nofollow"
+			Cache-Control "no-cache"
+		}
+		@assets path /review/assets/* /review/fonts/*
+		handle @assets {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle {
+			rewrite * /review/index.html
+			file_server {
+				disable_canonical_uris
+			}
+		}
+	}
+
+	handle /documents/* {
+		respond 404
+	}
+	handle {
+		header Cache-Control "no-cache"
+		file_server
+	}
+}

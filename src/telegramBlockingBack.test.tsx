@@ -26,7 +26,6 @@ vi.mock('./hooks/useTelegramSDK', () => ({
   closeTelegramApp: bridge.close,
 }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }) }));
-vi.mock('./App', () => ({ default: () => <div>Cabinet</div> }));
 vi.mock('./api/subscription', () => ({ subscriptionApi: {} }));
 vi.mock('./components/DocumentBranding', () => ({ DocumentBranding: () => null }));
 vi.mock('./platform/PlatformProvider', () => ({
@@ -55,7 +54,11 @@ afterEach(() => {
 it('uses Telegram Back to close the Mini App while the backend is unavailable', () => {
   window.history.replaceState(null, '', '/login');
   useBlockingStore.getState().setBackendUnavailable();
-  render(<AppWithNavigator />);
+  render(
+    <AppWithNavigator>
+      <div>Cabinet</div>
+    </AppWithNavigator>,
+  );
 
   expect(bridge.show).toHaveBeenCalled();
   expect(bridge.click).not.toBeNull();
