@@ -14,12 +14,20 @@ import SubscriptionScreen from '../pages/SubscriptionScreen';
 import TopUpAmount from '../pages/TopUpAmount';
 import TopUpMethodSelect from '../pages/TopUpMethodSelect';
 import { useAuthStore } from '../store/auth';
-import type { PaymentMethod, RenewalOption, Subscription, Transaction, User } from '../types';
+import type {
+  PaymentMethod,
+  RenewalOption,
+  Subscription,
+  TariffsPurchaseOptions,
+  Transaction,
+  User,
+} from '../types';
 import '../styles/globals.css';
 
 const at = new Date();
 const until = new Date(at.getTime() + 26 * 86400_000);
 const balance = { balance_kopeks: 20000, balance_rubles: 200 };
+const standard = { id: 1, name: 'стандарт', trafficGb: 200, deviceLimit: 5 };
 const user: User = {
   id: 1,
   telegram_id: null,
@@ -44,21 +52,21 @@ const subscription: Subscription = {
   hours_left: 0,
   minutes_left: 0,
   time_left_display: '26 дней',
-  traffic_limit_gb: 200,
+  traffic_limit_gb: standard.trafficGb,
   traffic_used_gb: 6.1,
   traffic_used_percent: 3.05,
-  device_limit: 5,
+  device_limit: standard.deviceLimit,
   connected_squads: [],
   servers: [],
   autopay_enabled: false,
-  autopay_days_before: 0,
+  autopay_days_before: 3,
   subscription_url: null,
   hide_subscription_link: true,
   is_active: true,
   is_expired: false,
   is_limited: false,
-  tariff_id: 1,
-  tariff_name: 'стандарт',
+  tariff_id: standard.id,
+  tariff_name: standard.name,
 };
 const transaction: Transaction = {
   id: 1,
@@ -110,16 +118,16 @@ const responses: Readonly<Record<string, unknown>> = {
   '/cabinet/branding/lite-mode': { enabled: true },
   '/cabinet/branding/animation': { enabled: false },
   '/cabinet/branding/gift-enabled': { enabled: false },
-  '/cabinet/balance': balance,
   '/cabinet/balance/payment-methods': methods,
-  '/cabinet/subscription': { has_subscription: true, subscription },
   '/cabinet/subscription/renewal-options': renewalOptions,
   '/cabinet/subscription/platega-recurrent': { status: 'none' },
   '/cabinet/subscription/lava-recurrent': { status: 'none' },
   '/cabinet/subscription/cashera-recurrent': { status: 'none' },
+  '/cabinet/subscription/cispay-recurrent': { status: 'none' },
+  '/cabinet/subscription/payhot-recurrent': { status: 'none', enabled: false },
   '/cabinet/subscription/devices': {
     total: 2,
-    device_limit: 5,
+    device_limit: standard.deviceLimit,
     devices: [
       { hwid: 'sample-ios', platform: 'iOS', device_model: 'iPhone', created_at: at.toISOString() },
       {
@@ -145,7 +153,11 @@ apiClient.defaults.adapter = async (config) => {
   let data: unknown;
   if (method === 'get') {
     data = responses[url];
-    if (url === '/cabinet/subscriptions') {
+    if (url === '/cabinet/balance') {
+      data = { ...balance };
+    } else if (url === '/cabinet/subscription') {
+      data = { has_subscription: true, subscription: { ...subscription } };
+    } else if (url === '/cabinet/subscriptions') {
       data = {
         multi_tariff_enabled: false,
         subscriptions: [{ ...subscription, subscription_crypto_link: null }],
@@ -160,12 +172,36 @@ apiClient.defaults.adapter = async (config) => {
       };
     } else if (url === '/cabinet/subscription/purchase-options') {
       data = {
-        ...balance,
         sales_mode: 'tariffs',
+        tariffs: [
+          {
+            id: standard.id,
+            name: standard.name,
+            description: null,
+            tier_level: 1,
+            traffic_limit_gb: standard.trafficGb,
+            traffic_limit_label: `${standard.trafficGb} гб`,
+            is_unlimited_traffic: false,
+            device_limit: standard.deviceLimit,
+            extra_devices_count: 0,
+            servers_count: 0,
+            servers: [],
+            periods: [],
+            is_current: true,
+            is_available: true,
+          },
+        ],
+        current_tariff_id: standard.id,
+        has_subscription: true,
+        subscription_status: subscription.status,
+        balance_kopeks: balance.balance_kopeks,
+        balance_label: `${balance.balance_rubles}₽`,
         platega_recurrent_enabled: false,
         lava_recurrent_enabled: false,
         cashera_recurrent_enabled: false,
-      };
+        cispay_recurrent_enabled: false,
+        payhot_recurrent_enabled: false,
+      } satisfies TariffsPurchaseOptions;
     }
   }
   if (method === 'post' && url === '/cabinet/balance/topup') {

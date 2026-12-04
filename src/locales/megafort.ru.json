@@ -16,6 +16,10 @@
     "gift": "подарить подписку",
     "navigation": "навигация"
   },
+  "common": {
+    "balance": "баланс",
+    "processing": "обрабатываем"
+  },
   "auth": {
     "login": "вход",
     "register": "регистрация",
@@ -125,6 +129,16 @@
     "title": "подписка",
     "currentPlan": "тариф",
     "chooseTariff": "выберите тариф:",
+    "extend": "продлить подписку",
+    "free": "бесплатно",
+    "insufficientBalanceAmount": "не хватает {{missing}} на балансе",
+    "noRenewalOptions": "вариантов продления пока нет",
+    "autopay": "автопродление",
+    "switchTariff": { "title": "сменить тариф" },
+    "revoke": {
+      "button": "перевыпустить подписку",
+      "description": "новая ссылка и сброс устройств"
+    },
     "devices": "устройства",
     "serversLabel": "серверы",
     "trial": { "topUpToActivate": "пополнить баланс" }

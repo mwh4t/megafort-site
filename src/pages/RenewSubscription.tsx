@@ -10,6 +10,7 @@ import { getGlassColors } from '../utils/glassTheme';
 import { getMonthlyPriceKopeks } from '../utils/pricing';
 import { pickBestValue } from '../utils/bestValue';
 import { useCurrency } from '../hooks/useCurrency';
+import { joinCurrency } from '../utils/currencyUnits';
 import { useHaptic } from '../platform';
 import InsufficientBalancePrompt from '../components/InsufficientBalancePrompt';
 import { WebBackButton } from '../components/WebBackButton';
@@ -155,9 +156,7 @@ export default function RenewSubscription() {
           {t('common.balance', 'Баланс')}
         </span>
         <span className="text-base font-semibold" style={{ color: g.text }}>
-          {formatAmount(balanceKopeks / 100)}
-          {'\u00A0'}
-          {currencySymbol}
+          {joinCurrency(formatAmount(balanceKopeks / 100), currencySymbol)}
         </span>
       </div>
 
@@ -170,7 +169,10 @@ export default function RenewSubscription() {
           <p className="text-sm text-dark-300">{t('subscription.dailyRenewalExplanation')}</p>
           <p className="text-base font-semibold text-dark-50">
             {t('subscription.dailyRenewalPrice', {
-              price: `${formatAmount((subscription.daily_price_kopeks ?? 0) / 100)}\u00A0${currencySymbol}`,
+              price: joinCurrency(
+                formatAmount((subscription.daily_price_kopeks ?? 0) / 100),
+                currencySymbol,
+              ),
             })}
           </p>
           <DailyPausePanel subscription={subscription} subscriptionId={subId} />
@@ -246,20 +248,20 @@ export default function RenewSubscription() {
                     <div className="text-base font-semibold" style={{ color: g.text }}>
                       {option.price_kopeks === 0
                         ? t('subscription.free', 'Бесплатно')
-                        : `${formatAmount(option.price_kopeks / 100)}\u00A0${currencySymbol}`}
+                        : joinCurrency(formatAmount(option.price_kopeks / 100), currencySymbol)}
                     </div>
                     {perMonth !== null && (
                       <div className="text-[11px]" style={{ color: g.textSecondary }}>
-                        {formatAmount(perMonth / 100)}
-                        {'\u00A0'}
-                        {currencySymbol}/{t('subscription.month', 'мес')}
+                        {joinCurrency(formatAmount(perMonth / 100), currencySymbol)}/
+                        {t('subscription.month', 'мес')}
                       </div>
                     )}
                     {option.original_price_kopeks && (
                       <div className="text-[11px] line-through" style={{ color: g.textSecondary }}>
-                        {formatAmount(option.original_price_kopeks / 100)}
-                        {'\u00A0'}
-                        {currencySymbol}
+                        {joinCurrency(
+                          formatAmount(option.original_price_kopeks / 100),
+                          currencySymbol,
+                        )}
                       </div>
                     )}
                   </div>
@@ -270,7 +272,10 @@ export default function RenewSubscription() {
                       'subscription.insufficientBalanceAmount',
                       'Недостаточно средств. Не хватает {{missing}}',
                       {
-                        missing: `${formatAmount((option.price_kopeks - balanceKopeks) / 100)}\u00A0${currencySymbol}`,
+                        missing: joinCurrency(
+                          formatAmount((option.price_kopeks - balanceKopeks) / 100),
+                          currencySymbol,
+                        ),
                       },
                     )}
                   </div>
