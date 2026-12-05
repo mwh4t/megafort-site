@@ -15,11 +15,15 @@ for (const file of ['index.html', 'site.css']) {
 await cp(review, join(out, 'review'), { recursive: true, errorOnExist: true });
 await rename(join(out, 'review/review.html'), join(out, 'review/index.html'));
 
-const titles = {
-  offer: 'публичная оферта',
-  privacy: 'политика конфиденциальности',
-  rules: 'правила сервиса',
+const documents = {
+  offer: { title: 'публичная оферта', revised: '2026-12-04' },
+  privacy: { title: 'политика конфиденциальности', revised: '2026-12-04' },
+  rules: { title: 'правила сервиса', revised: '2026-12-04' },
 };
+const dateFormat = new Intl.DateTimeFormat('ru-RU', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 const notice = {
   offer: 'Управление подпиской и оплата доступны в боте Megafort. На сайте открыт демонстрационный кабинет с тестовыми данными',
   privacy: 'Эта политика описывает обработку данных в боте Megafort. Демонстрационный кабинет на сайте использует тестовый аккаунт без подключения к базе клиентов и кассе',
@@ -35,7 +39,7 @@ function paragraph(block) {
   return `<p>${block}</p>`;
 }
 
-for (const [doc, title] of Object.entries(titles)) {
+for (const [doc, { title, revised }] of Object.entries(documents)) {
   const raw = await readFile(join(source, '..', `${doc}.html`), 'utf8');
   const blocks = raw.trim().split(/\n\s*\n/);
   if (doc === 'offer') {
@@ -55,6 +59,7 @@ for (const [doc, title] of Object.entries(titles)) {
   <header class="shell site-head"><a class="brand" href="/"><span aria-hidden="true">M</span> Megafort VPN</a></header>
   <main class="shell legal">
     <h1>${title}</h1>
+    <p class="small">редакция от <time datetime="${revised}">${dateFormat.format(new Date(revised))}</time></p>
     ${blocks.map(paragraph).join('\n    ')}
   </main>
 </body>
