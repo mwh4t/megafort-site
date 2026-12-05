@@ -486,7 +486,7 @@ function SummaryCard({
       <div className="rounded-2xl border border-dark-800/50 bg-dark-900/50 p-5">
         {selectedTariff && (
           <div className="mb-3">
-            <p className="text-xs font-medium uppercase tracking-wider text-dark-500">
+            <p className="text-xs font-medium text-dark-500">
               {t('landing.selectedTariff', 'Tariff')}
             </p>
             <p className="mt-1 text-sm font-semibold text-dark-50">{selectedTariff.name}</p>
@@ -494,7 +494,7 @@ function SummaryCard({
         )}
         {selectedPeriod && (
           <div className="mb-4">
-            <p className="text-xs font-medium uppercase tracking-wider text-dark-500">
+            <p className="text-xs font-medium text-dark-500">
               {t('landing.period', 'Period')}
             </p>
             <p className="mt-1 text-sm text-dark-200">
@@ -503,7 +503,7 @@ function SummaryCard({
           </div>
         )}
         <div className="border-t border-dark-800/50 pt-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-dark-500">
+          <p className="text-xs font-medium text-dark-500">
             {t('landing.total', 'Total')}
           </p>
           <div className="mt-1 flex items-center gap-2">
@@ -676,7 +676,7 @@ function TimeUnit({ value, label }: { value: number; label: string }) {
       <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-dark-800/80 text-lg font-bold tabular-nums text-dark-50 sm:h-12 sm:w-12 sm:text-xl">
         {String(value).padStart(2, '0')}
       </span>
-      <span className="mt-1 text-[10px] uppercase tracking-wider text-dark-500">{label}</span>
+      <span className="mt-1 text-[10px] text-dark-500">{label}</span>
     </div>
   );
 }
@@ -1179,7 +1179,7 @@ export default function QuickPurchase() {
             {/* Period tabs */}
             {allPeriods.length > 0 && (
               <div>
-                <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-dark-400">
+                <h2 className="mb-3 text-sm font-medium text-dark-400">
                   {t('landing.choosePeriod', 'Choose period')}
                 </h2>
                 <PeriodTabs
@@ -1218,7 +1218,7 @@ export default function QuickPurchase() {
             {/* Tariff cards */}
             {showTariffCards && (
               <div>
-                <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-dark-400">
+                <h2 className="mb-3 text-sm font-medium text-dark-400">
                   {t('landing.chooseTariff', 'Choose tariff')}
                 </h2>
                 <div
@@ -1245,7 +1245,7 @@ export default function QuickPurchase() {
             {/* Payment methods */}
             {config.payment_methods.length > 0 && (
               <div>
-                <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-dark-400">
+                <h2 className="mb-3 text-sm font-medium text-dark-400">
                   {t('landing.paymentMethod', 'Payment method')}
                 </h2>
                 <div

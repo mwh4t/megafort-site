@@ -5,10 +5,12 @@ import { createRoot } from 'react-dom/client';
 import { Link, Navigate, Route, Routes, useSearchParams } from 'react-router';
 import { AppWithNavigator } from '../AppWithNavigator';
 import { apiClient } from '../api/client';
+import type { LandingConfig, LandingTariffPeriod } from '../api/landings';
 import Layout from '../components/layout/Layout';
 import i18n, { i18nReady } from '../i18n';
 import Balance from '../pages/Balance';
 import DashboardLite from '../pages/DashboardLite';
+import QuickPurchase from '../pages/QuickPurchase';
 import RenewSubscription from '../pages/RenewSubscription';
 import SubscriptionScreen from '../pages/SubscriptionScreen';
 import TopUpAmount from '../pages/TopUpAmount';
@@ -92,6 +94,67 @@ const renewalOptions: RenewalOption[] = [
   discount_percent: 0,
   original_price_kopeks: null,
 }));
+const guestPeriods = (prices: number[]): LandingTariffPeriod[] =>
+  renewalOptions.map(({ period_days: days }, index) => ({
+    days,
+    label: `${days} дней`,
+    price_kopeks: prices[index] * 100,
+    price_label: `${prices[index]}₽`,
+    original_price_kopeks: null,
+    original_price_label: null,
+    discount_percent: null,
+  }));
+const guestCheckout: LandingConfig = {
+  slug: 'megafort',
+  title: 'оформление подписки',
+  subtitle: 'выбери тариф, срок и укажи почту для доступа',
+  features: [],
+  footer_text: null,
+  tariffs: [
+    {
+      id: standard.id,
+      name: standard.name,
+      description: 'для телефона и компьютера',
+      traffic_limit_gb: standard.trafficGb,
+      device_limit: standard.deviceLimit,
+      tier_level: 1,
+      periods: guestPeriods([120, 330, 620, 1200]),
+    },
+    {
+      id: 2,
+      name: 'белые списки',
+      description: 'дополнительные серверы по тарифу',
+      traffic_limit_gb: standard.trafficGb,
+      device_limit: standard.deviceLimit,
+      tier_level: 2,
+      periods: guestPeriods([220, 600, 1140, 2200]),
+    },
+  ],
+  payment_methods: [
+    {
+      method_id: 'platega',
+      display_name: 'СБП',
+      description: 'пример оплаты через Платегу',
+      icon_url: null,
+      sort_order: 1,
+      min_amount_kopeks: null,
+      max_amount_kopeks: null,
+      currency: 'RUB',
+      sub_options: [{ id: '2', name: 'СБП' }],
+    },
+  ],
+  gift_enabled: false,
+  custom_css: null,
+  meta_title: 'демо покупки · Megafort VPN',
+  meta_description: null,
+  discount: null,
+  background_config: null,
+  analytics_view_enabled: false,
+  analytics_view_goal: '',
+  analytics_click_enabled: false,
+  analytics_click_goal: '',
+  sticky_pay_button: false,
+};
 const methods: PaymentMethod[] = [
   {
     id: 'platega',
@@ -153,7 +216,9 @@ apiClient.defaults.adapter = async (config) => {
   let data: unknown;
   if (method === 'get') {
     data = responses[url];
-    if (url === '/cabinet/balance') {
+    if (url.split('?')[0] === '/cabinet/landing/megafort') {
+      data = guestCheckout;
+    } else if (url === '/cabinet/balance') {
       data = { ...balance };
     } else if (url === '/cabinet/subscription') {
       data = { has_subscription: true, subscription: { ...subscription } };
@@ -223,6 +288,19 @@ apiClient.defaults.adapter = async (config) => {
       };
     }
   }
+  if (method === 'post' && url === '/cabinet/landing/megafort/purchase') {
+    const tariff = guestCheckout.tariffs.find((item) => item.id === body.tariff_id);
+    const period = tariff?.periods.find((item) => item.days === body.period_days);
+    if (period && body.payment_method === 'platega_2' && !body.is_gift) {
+      data = {
+        purchase_token: 'review-guest-example',
+        payment_url: new URL(
+          `/review/payment-example?amount=${period.price_kopeks / 100}&source=checkout`,
+          location.origin,
+        ).href,
+      };
+    }
+  }
   if (method === 'post' && url === '/cabinet/subscription/renew') {
     const option = renewalOptions.find((item) => item.period_days === body.period_days);
     if (
@@ -272,15 +350,21 @@ apiClient.defaults.adapter = async (config) => {
   return { data, status: 200, statusText: 'OK', headers: {}, config };
 };
 
+function ReviewNotice() {
+  return (
+    <aside className="mb-5 rounded-xl border border-primary-500/30 bg-primary-500/10 px-4 py-3 text-sm">
+      демо Megafort · тестовые данные и пример оплаты
+      <a href="/" className="ml-3 underline">
+        на сайт
+      </a>
+    </aside>
+  );
+}
+
 function ReviewPage({ children }: { children: ReactNode }) {
   return (
     <Layout>
-      <aside className="mb-5 rounded-xl border border-primary-500/30 bg-primary-500/10 px-4 py-3 text-sm">
-        демо кабинета · тестовые данные и пример оплаты
-        <a href="/" className="ml-3 underline">
-          на сайт
-        </a>
-      </aside>
+      <ReviewNotice />
       {children}
     </Layout>
   );
@@ -289,14 +373,22 @@ function ReviewPage({ children }: { children: ReactNode }) {
 function PaymentExample() {
   const [query] = useSearchParams();
   const amount = Number(query.get('amount'));
-  const valid = Number.isFinite(amount) && amount >= 200 && amount <= 2000;
+  const isCheckout = query.get('source') === 'checkout';
+  const valid = isCheckout
+    ? guestCheckout.tariffs.some((tariff) =>
+        tariff.periods.some((period) => period.price_kopeks === amount * 100),
+      )
+    : Number.isFinite(amount) && amount >= 200 && amount <= 2000;
   return (
     <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-dark-700 p-6">
-      <h1 className="text-2xl font-semibold">пример оплаты через сбп</h1>
-      {valid && <p className="text-lg">сумма · {new Intl.NumberFormat('ru').format(amount)}₽</p>}
+      <h1 className="text-2xl font-semibold">пример оплаты через СБП</h1>
+      {valid && (
+        <p className="text-lg">{`сумма · ${new Intl.NumberFormat('ru').format(amount)}₽`}</p>
+      )}
       <p>деньги в демо не списываются</p>
-      <Link to="/balance" className="text-primary-400 underline">
-        к балансу
+      {isCheckout && <p>в рабочей версии после оплаты доступ придёт на почту</p>}
+      <Link to={isCheckout ? '/buy/megafort' : '/balance'} className="text-primary-400 underline">
+        {isCheckout ? 'к выбору тарифа' : 'к балансу'}
       </Link>
     </section>
   );
@@ -364,6 +456,18 @@ function ReviewRoutes() {
           <ReviewPage>
             <Balance />
           </ReviewPage>
+        }
+      />
+      <Route
+        path="/buy/:slug"
+        element={
+          <>
+            <div className="mx-auto max-w-5xl px-4 pt-4">
+              <ReviewNotice />
+              <p className="text-sm text-dark-300">для проверки используй почту demo@example.org</p>
+            </div>
+            <QuickPurchase />
+          </>
         }
       />
       <Route

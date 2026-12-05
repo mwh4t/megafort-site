@@ -158,6 +158,22 @@
     "sendReply": "отправить ответ",
     "selectTicket": "выберите тикет или создайте новый"
   },
+  "landing": {
+    "contactLabel": "почта или @username в Telegram",
+    "yourContact": "почта или @username",
+    "contactPlaceholder": "почта или @username",
+    "contactHint": "введите почту или @username в Telegram",
+    "chooseTariff": "выберите тариф:",
+    "choosePeriod": "выберите срок:",
+    "paymentMethod": "способ оплаты:",
+    "processing": "обрабатываем",
+    "payButton": "оплатить {{price}}",
+    "selectedTariff": "тариф",
+    "period": "срок",
+    "total": "итого",
+    "pay": "оплатить",
+    "gb": "гб"
+  },
   "footer": {
     "offer": "публичная оферта",
     "privacy": "политика конфиденциальности",
