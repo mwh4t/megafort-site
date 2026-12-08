@@ -9,9 +9,10 @@ const out = resolve(outArg);
 const review = resolve(source, '../../../dist-review');
 await mkdir(out);
 await mkdir(join(out, 'documents'));
-for (const file of ['index.html', 'site.css']) {
+for (const file of ['index.html', 'site.css', 'theme.js']) {
   await cp(join(source, file), join(out, file));
 }
+await cp(join(source, 'fonts'), join(out, 'fonts'), { recursive: true, errorOnExist: true });
 await cp(review, join(out, 'review'), { recursive: true, errorOnExist: true });
 await rename(join(out, 'review/review.html'), join(out, 'review/index.html'));
 
@@ -53,10 +54,18 @@ for (const [doc, { title, revised }] of Object.entries(documents)) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${title} · Megafort</title>
+  <script src="/theme.js" defer></script>
   <link rel="stylesheet" href="/site.css">
 </head>
 <body>
-  <header class="shell site-head"><a class="brand" href="/"><span aria-hidden="true">M</span> Megafort VPN</a></header>
+  <header class="shell site-head">
+    <a class="brand" href="/"><span aria-hidden="true">M</span> Megafort VPN</a>
+    <nav aria-label="разделы сайта">
+      <a href="/#plans">тарифы</a>
+      <a href="/review/">кабинет</a>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="переключить тему">светлая тема</button>
+    </nav>
+  </header>
   <main class="shell legal">
     <h1>${title}</h1>
     <p class="small">редакция от <time datetime="${revised}">${dateFormat.format(new Date(revised))}</time></p>

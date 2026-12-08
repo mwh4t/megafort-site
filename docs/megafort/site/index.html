@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="dark">
     <meta name="description" content="Megafort VPN для телефона, компьютера и роутера. Тарифы, поддержка и демо личного кабинета.">
     <title>Megafort VPN</title>
+    <script src="/theme.js" defer></script>
     <link rel="stylesheet" href="/site.css">
   </head>
   <body>
@@ -14,6 +15,7 @@
       <nav aria-label="разделы сайта">
         <a href="#plans">тарифы</a>
         <a href="/review/">кабинет</a>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="переключить тему">светлая тема</button>
       </nav>
     </header>
     <main class="shell">
@@ -40,16 +42,18 @@
       <section class="plans" aria-labelledby="plans">
         <h2 id="plans">тарифы</h2>
         <p>в базовом тарифе 5 устройств и 200 гб трафика в месяц</p>
-        <table>
-          <caption class="sr-only">стоимость подписок Megafort</caption>
-          <thead><tr><th scope="col">срок</th><th scope="col">стандарт</th><th scope="col">мобильный</th><th scope="col">стандарт + мобильный</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">30 дней</th><td>120₽</td><td>160₽</td><td>220₽</td></tr>
-            <tr><th scope="row">90 дней</th><td>330₽</td><td>440₽</td><td>600₽</td></tr>
-            <tr><th scope="row">180 дней</th><td>620₽</td><td>840₽</td><td>1140₽</td></tr>
-            <tr><th scope="row">365 дней</th><td>1200₽</td><td>1600₽</td><td>2200₽</td></tr>
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">стоимость подписок Megafort</caption>
+            <thead><tr><th scope="col">срок</th><th scope="col">стандарт</th><th scope="col">мобильный</th><th scope="col">стандарт + мобильный</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">30 дней</th><td>120₽</td><td>160₽</td><td>220₽</td></tr>
+              <tr><th scope="row">90 дней</th><td>330₽</td><td>440₽</td><td>600₽</td></tr>
+              <tr><th scope="row">180 дней</th><td>620₽</td><td>840₽</td><td>1140₽</td></tr>
+              <tr><th scope="row">365 дней</th><td>1200₽</td><td>1600₽</td><td>2200₽</td></tr>
+            </tbody>
+          </table>
+        </div>
         <p class="small">тарифы с роутерами доступны в боте · пробник мобильной сети на 24 часа стоит 14₽</p>
         <p class="small">оплата разовая, без автосписаний с карты и СБП · при желании можно включить продление с внутреннего баланса</p>
       </section>
