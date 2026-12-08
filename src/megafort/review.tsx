@@ -114,16 +114,25 @@ const guestCheckout: LandingConfig = {
     {
       id: standard.id,
       name: standard.name,
-      description: 'для телефона и компьютера',
+      description: 'обычные серверы для телефона и компьютера',
       traffic_limit_gb: standard.trafficGb,
       device_limit: standard.deviceLimit,
       tier_level: 1,
       periods: guestPeriods([120, 330, 620, 1200]),
     },
     {
-      id: 2,
-      name: 'белые списки',
-      description: 'дополнительные серверы по тарифу',
+      id: 8,
+      name: 'мобильный',
+      description: 'только маршруты для мобильного интернета',
+      traffic_limit_gb: standard.trafficGb,
+      device_limit: standard.deviceLimit,
+      tier_level: 2,
+      periods: guestPeriods([160, 440, 840, 1600]),
+    },
+    {
+      id: 5,
+      name: 'стандарт + мобильный',
+      description: 'обычные серверы и маршруты для мобильного интернета',
       traffic_limit_gb: standard.trafficGb,
       device_limit: standard.deviceLimit,
       tier_level: 2,
@@ -210,9 +219,9 @@ apiClient.defaults.adapter = async (config) => {
   const url = config.url ?? '';
   const method = config.method?.toLowerCase();
   const body =
-    method === 'post' && typeof config.data === 'string'
+    config.data && typeof config.data === 'string'
       ? (JSON.parse(config.data) as Record<string, unknown>)
-      : {};
+      : ((config.data as Record<string, unknown> | undefined) ?? {});
   let data: unknown;
   if (method === 'get') {
     data = responses[url];
@@ -288,14 +297,26 @@ apiClient.defaults.adapter = async (config) => {
       };
     }
   }
+  if (method === 'patch' && url.split('?')[0] === '/cabinet/subscription/autopay') {
+    subscription.autopay_enabled = Boolean(body.enabled);
+    if (typeof body.days_before === 'number') {
+      subscription.autopay_days_before = body.days_before;
+    }
+    data = {
+      message: 'настройка обновлена в демо',
+      autopay_enabled: subscription.autopay_enabled,
+      autopay_days_before: subscription.autopay_days_before,
+    };
+  }
   if (method === 'post' && url === '/cabinet/landing/megafort/purchase') {
     const tariff = guestCheckout.tariffs.find((item) => item.id === body.tariff_id);
     const period = tariff?.periods.find((item) => item.days === body.period_days);
+    const mode = body.payment_mode === 'balance_autopay' ? 'balance_autopay' : 'one_time';
     if (period && body.payment_method === 'platega_2' && !body.is_gift) {
       data = {
         purchase_token: 'review-guest-example',
         payment_url: new URL(
-          `/review/payment-example?amount=${period.price_kopeks / 100}&source=checkout`,
+          `/review/payment-example?amount=${period.price_kopeks / 100}&source=checkout&mode=${mode}`,
           location.origin,
         ).href,
       };
@@ -374,6 +395,7 @@ function PaymentExample() {
   const [query] = useSearchParams();
   const amount = Number(query.get('amount'));
   const isCheckout = query.get('source') === 'checkout';
+  const mode = query.get('mode') === 'balance_autopay' ? 'balance_autopay' : 'one_time';
   const valid = isCheckout
     ? guestCheckout.tariffs.some((tariff) =>
         tariff.periods.some((period) => period.price_kopeks === amount * 100),
@@ -384,6 +406,13 @@ function PaymentExample() {
       <h1 className="text-2xl font-semibold">пример оплаты через СБП</h1>
       {valid && (
         <p className="text-lg">{`сумма · ${new Intl.NumberFormat('ru').format(amount)}₽`}</p>
+      )}
+      {isCheckout && (
+        <p>
+          {mode === 'balance_autopay'
+            ? 'режим · разовый платёж + автопродление только с внутреннего баланса'
+            : 'режим · разовый платёж без автосписаний с карты и СБП'}
+        </p>
       )}
       <p>деньги в демо не списываются</p>
       {isCheckout && <p>в рабочей версии после оплаты доступ придёт на почту</p>}

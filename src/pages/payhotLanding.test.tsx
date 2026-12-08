@@ -155,6 +155,9 @@ it('sends payer phone only for HOT Pay SberPay, clears it when method changes', 
   expect((fresh as HTMLInputElement).value).toBe('');
   fireEvent.change(fresh, { target: { value: '+79990000001' } });
   fireEvent.click(screen.getByRole('button', { name: new RegExp(ru('landing.pay')) }));
+  expect(createPurchase).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(ru('landing.pay')) }));
   await waitFor(() =>
     expect(createPurchase).toHaveBeenCalledWith(
       'promo',
@@ -162,6 +165,7 @@ it('sends payer phone only for HOT Pay SberPay, clears it when method changes', 
         payment_method: 'payhot_sberpay',
         payment_phone: '+79990000001',
         contact_value: 'payer@example.com',
+        payment_mode: 'one_time',
       }),
     ),
   );

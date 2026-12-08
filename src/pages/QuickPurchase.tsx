@@ -452,8 +452,13 @@ function SummaryCard({
   currentPrice,
   isSubmitting,
   canSubmit,
+  paymentMode,
+  onChangePaymentMode,
+  consentAccepted,
+  onChangeConsentAccepted,
   stickyPayButton = false,
   focusPaymentPhone = false,
+  focusConsent = false,
   submitError,
   onSubmit,
 }: {
@@ -463,8 +468,13 @@ function SummaryCard({
   currentPrice: number;
   isSubmitting: boolean;
   canSubmit: boolean;
+  paymentMode: 'one_time' | 'balance_autopay';
+  onChangePaymentMode: (mode: 'one_time' | 'balance_autopay') => void;
+  consentAccepted: boolean;
+  onChangeConsentAccepted: (accepted: boolean) => void;
   stickyPayButton?: boolean;
   focusPaymentPhone?: boolean;
+  focusConsent?: boolean;
   submitError: string | null;
   onSubmit: () => void;
 }) {
@@ -542,6 +552,82 @@ function SummaryCard({
         </div>
       )}
 
+      {/* Payment mode and consent */}
+      <div className="space-y-3 rounded-2xl border border-dark-800/50 bg-dark-900/50 p-4">
+        <p className="text-xs font-medium text-dark-400">
+          {t('landing.paymentModeTitle', 'формат оплаты')}
+        </p>
+        <div
+          role="group"
+          aria-label={t('landing.paymentModeTitle', 'формат оплаты')}
+          className="space-y-2"
+        >
+          {(
+            [
+              {
+                id: 'one_time',
+                label: t('landing.oneTimeLabel', 'разовый платёж'),
+                desc: t(
+                  'landing.oneTimeDesc',
+                  'оплата за выбранный срок, без автосписаний с карты и СБП',
+                ),
+              },
+              {
+                id: 'balance_autopay',
+                label: t('landing.balanceAutopayLabel', 'разовый платёж + автопродление с баланса'),
+                desc: t(
+                  'landing.balanceAutopayDesc',
+                  'списание только с внутреннего баланса при наличии средств, без списаний с карты и СБП',
+                ),
+              },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={paymentMode === option.id}
+              onClick={() => onChangePaymentMode(option.id)}
+              className={cn(
+                'w-full rounded-xl border p-3 text-left transition-all',
+                paymentMode === option.id
+                  ? 'border-accent-500/70 bg-accent-500/10'
+                  : 'border-dark-800 bg-dark-900/40 hover:border-dark-700',
+              )}
+            >
+              <p className="text-sm font-medium text-dark-100">{option.label}</p>
+              <p className="mt-0.5 text-xs text-dark-400">{option.desc}</p>
+            </button>
+          ))}
+        </div>
+        <label
+          htmlFor="payment-consent"
+          id="payment-consent-box"
+          className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-dark-800 bg-dark-950/50 p-3 text-xs text-dark-300"
+        >
+          <input
+            id="payment-consent"
+            type="checkbox"
+            checked={consentAccepted}
+            onChange={(e) => onChangeConsentAccepted(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-dark-600 accent-accent-500"
+          />
+          <span>
+            {paymentMode === 'one_time'
+              ? t(
+                  'landing.consentOneTime',
+                  'подтверждаю разовый платёж без автосписаний и принимаю условия',
+                )
+              : t(
+                  'landing.consentBalanceAutopay',
+                  'подключаю автопродление только с внутреннего баланса и принимаю условия',
+                )}{' '}
+            <a href="/offer" target="_blank" rel="noreferrer" className="text-accent-400 underline">
+              {t('landing.offerLink', 'публичной оферты')}
+            </a>
+          </span>
+        </label>
+      </div>
+
       {/* Error */}
       <AnimatePresence>
         {submitError && (
@@ -572,11 +658,13 @@ function SummaryCard({
               type="button"
               onClick={() => {
                 if (!canSubmit || isSubmitting) {
-                  const el = focusPaymentPhone
-                    ? document.querySelector<HTMLInputElement>('[data-payment-phone]')
-                    : document.getElementById('contact-input');
+                  const el = focusConsent
+                    ? document.getElementById('payment-consent-box')
+                    : focusPaymentPhone
+                      ? document.querySelector<HTMLInputElement>('[data-payment-phone]')
+                      : document.getElementById('contact-input');
                   if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
                     el.classList.add('!border-error-500', '!ring-2', '!ring-error-500/50');
                     setTimeout(() => {
                       el.classList.remove('!border-error-500', '!ring-2', '!ring-error-500/50');
@@ -617,11 +705,13 @@ function SummaryCard({
           type="button"
           onClick={() => {
             if (!canSubmit || isSubmitting) {
-              const el = focusPaymentPhone
-                ? document.querySelector<HTMLInputElement>('[data-payment-phone]')
-                : document.getElementById('contact-input');
+              const el = focusConsent
+                ? document.getElementById('payment-consent-box')
+                : focusPaymentPhone
+                  ? document.querySelector<HTMLInputElement>('[data-payment-phone]')
+                  : document.getElementById('contact-input');
               if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
                 el.classList.add('!border-error-500', '!ring-2', '!ring-error-500/50');
                 setTimeout(() => {
                   el.focus();
@@ -853,6 +943,8 @@ export default function QuickPurchase() {
   const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
   const [selectedSubOption, setSelectedSubOption] = useState<string | null>(null);
   const [paymentPhone, setPaymentPhone] = useState('');
+  const [paymentMode, setPaymentMode] = useState<'one_time' | 'balance_autopay'>('one_time');
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const needsPaymentPhone = requiresPaymentPhone(selectedMethod, selectedSubOption);
   useEffect(() => {
     setPaymentPhone('');
@@ -1014,6 +1106,7 @@ export default function QuickPurchase() {
     if (!selectedTariffId || !selectedPeriodDays || !selectedMethod) return false;
     if (!isValidContact(contactValue)) return false;
     if (isGift && !isValidContact(giftRecipient)) return false;
+    if (!consentAccepted) return false;
     return true;
   }, [
     selectedTariffId,
@@ -1024,6 +1117,7 @@ export default function QuickPurchase() {
     giftRecipient,
     needsPaymentPhone,
     paymentPhone,
+    consentAccepted,
   ]);
 
   // Purchase mutation
@@ -1090,6 +1184,7 @@ export default function QuickPurchase() {
     // кабинет, и там привязка должна остаться возможной.
     const campaignSlug = getPendingCampaignSlug();
     if (campaignSlug) data.campaign_slug = campaignSlug;
+    (data as unknown as Record<string, unknown>).payment_mode = paymentMode;
 
     // Fire landing-specific click goal
     if (config?.analytics_click_enabled && config?.analytics_click_goal) {
@@ -1300,10 +1395,21 @@ export default function QuickPurchase() {
               currentPrice={currentPrice}
               isSubmitting={isSubmitting}
               canSubmit={canSubmit}
+              paymentMode={paymentMode}
+              onChangePaymentMode={setPaymentMode}
+              consentAccepted={consentAccepted}
+              onChangeConsentAccepted={setConsentAccepted}
               focusPaymentPhone={
                 needsPaymentPhone &&
                 !isValidPaymentPhone(paymentPhone) &&
                 isValidContact(contactValue)
+              }
+              focusConsent={
+                !consentAccepted &&
+                Boolean(selectedTariffId && selectedPeriodDays && selectedMethod) &&
+                isValidContact(contactValue) &&
+                (!isGift || isValidContact(giftRecipient)) &&
+                (!needsPaymentPhone || isValidPaymentPhone(paymentPhone))
               }
               submitError={submitError}
               onSubmit={handleSubmit}

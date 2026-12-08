@@ -16,8 +16,8 @@ await cp(review, join(out, 'review'), { recursive: true, errorOnExist: true });
 await rename(join(out, 'review/review.html'), join(out, 'review/index.html'));
 
 const documents = {
-  offer: { title: 'публичная оферта', revised: '2026-12-04' },
-  privacy: { title: 'политика конфиденциальности', revised: '2026-12-04' },
+  offer: { title: 'публичная оферта', revised: '2026-12-08' },
+  privacy: { title: 'политика конфиденциальности', revised: '2026-12-08' },
   rules: { title: 'правила сервиса', revised: '2026-12-04' },
 };
 const dateFormat = new Intl.DateTimeFormat('ru-RU', {
