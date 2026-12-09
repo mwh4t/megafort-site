@@ -17,10 +17,9 @@
 
 	handle /robots.txt {
 		header Content-Type "text/plain; charset=utf-8"
-		respond <<ROBOTS 200
-			User-agent: *
-			Disallow: /
-			ROBOTS
+		respond "User-agent: *
+Disallow: /
+" 200
 	}
 
 	redir /terms.html /offer 308
