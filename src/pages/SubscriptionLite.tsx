@@ -14,6 +14,8 @@ import { LiteRow, LiteRowGroup } from '@/components/lite/LiteRow';
 import { AutopayToggle } from '@/components/subscription/manage/AutopayToggle';
 import { DailyPausePanel } from '@/components/subscription/manage/DailyPausePanel';
 import { DevicesPanel } from '@/components/subscription/manage/DevicesPanel';
+import { ConnectGuidePanel } from '@/megafort/ConnectGuidePanel';
+import { RoutingPanel } from '@/megafort/RoutingPanel';
 import { RecurringPanels } from '@/components/subscription/manage/RecurringPanels';
 import {
   canReissueLink,
@@ -36,7 +38,7 @@ import {
 } from '@/utils/legacySubscription';
 import { formatLiteDate } from '@/utils/liteDate';
 
-type OpenPanel = 'traffic' | 'devices' | 'reduce' | 'servers' | 'devicesList' | 'delete' | null;
+type OpenPanel = 'traffic' | 'devices' | 'reduce' | 'servers' | 'devicesList' | 'guide' | 'routing' | 'delete' | null;
 
 /**
  * Простой вид управления подпиской.
@@ -361,6 +363,28 @@ export default function SubscriptionLite() {
                   : (devices?.total ?? 0)
               }
               onClick={() => setPanel('devicesList')}
+            />
+          )}
+
+          {panel === 'routing' ? (
+            <div className="py-4">
+              <RoutingPanel subscriptionId={subscriptionId} showUnavailableNote />
+            </div>
+          ) : (
+            <LiteRow
+              label={t('lite.rows.routing', 'Маршрутизация и WARP')}
+              onClick={() => setPanel('routing')}
+            />
+          )}
+
+          {panel === 'guide' ? (
+            <div className="py-4">
+              <ConnectGuidePanel compact />
+            </div>
+          ) : (
+            <LiteRow
+              label={t('lite.rows.connectGuide', 'Как подключить')}
+              onClick={() => setPanel('guide')}
             />
           )}
 

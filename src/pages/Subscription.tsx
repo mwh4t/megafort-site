@@ -42,6 +42,8 @@ import {
   ReissueLinkButton,
 } from '../components/subscription/manage/ReissueLinkButton';
 import { DevicesPanel } from '../components/subscription/manage/DevicesPanel';
+import { ConnectGuidePanel } from '../megafort/ConnectGuidePanel';
+import { RoutingPanel } from '../megafort/RoutingPanel';
 import { RecurringPanels } from '../components/subscription/manage/RecurringPanels';
 import { DeviceTopupSheet } from '../components/subscription/sheets/DeviceTopupSheet';
 import { DeviceReductionSheet } from '../components/subscription/sheets/DeviceReductionSheet';
@@ -1116,6 +1118,22 @@ export default function Subscription() {
           }}
         >
           <ReissueLinkButton subscription={subscription} subscriptionId={subscriptionId} />
+        </div>
+      )}
+
+      {/* Megafort Connection Guide + Client Routing & WARP */}
+      {subscription && (
+        <div
+          className="relative overflow-hidden rounded-3xl space-y-6"
+          style={{
+            background: g.cardBg,
+            border: `1px solid ${g.cardBorder}`,
+            boxShadow: g.shadow,
+            padding: '24px 28px',
+          }}
+        >
+          <ConnectGuidePanel />
+          <RoutingPanel subscriptionId={subscriptionId} />
         </div>
       )}
 
