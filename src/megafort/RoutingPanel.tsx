@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { AxiosError } from 'axios';
+import { getApiErrorMessage } from '@/utils/api-error';
 
 import { useTheme } from '@/hooks/useTheme';
 import { getGlassColors } from '@/utils/glassTheme';
@@ -136,9 +136,8 @@ export function RoutingPanel({ subscriptionId, showUnavailableNote = false }: Ro
       queryClient.invalidateQueries({ queryKey: ['subscription'] });
     },
     onError: (err) => {
-      const axiosErr = err as AxiosError<{ detail?: string }>;
       setStatusMessage(null);
-      setErrorMessage(axiosErr.response?.data?.detail || 'не удалось сохранить настройки');
+      setErrorMessage(getApiErrorMessage(err, 'не удалось сохранить настройки'));
     },
   });
 
