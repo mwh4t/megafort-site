@@ -25,6 +25,7 @@ it('registers through a one-use invitation, keeps phone sales closed and logs ou
   reply({ ok: true });
   render(<Page />);
   fireEvent.click(await screen.findByText('первое подключение'));
+  expect(screen.getByText(/24 часа с момента выдачи/)).toBeTruthy();
   const form = screen.getByText('создать кабинет').closest('form');
   if (!form) throw new Error('Missing activation form');
   const password = crypto.randomUUID();
