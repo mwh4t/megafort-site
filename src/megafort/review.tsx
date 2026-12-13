@@ -29,7 +29,7 @@ import '../styles/globals.css';
 const at = new Date();
 const until = new Date(at.getTime() + 26 * 86400_000);
 const balance = { balance_kopeks: 20000, balance_rubles: 200 };
-const standard = { id: 1, name: 'стандарт', trafficGb: 200, deviceLimit: 5 };
+const standard = { id: 1, name: 'стандарт', trafficGb: 400, deviceLimit: 5 };
 const user: User = {
   id: 1,
   telegram_id: null,
@@ -124,7 +124,7 @@ const guestCheckout: LandingConfig = {
       id: 8,
       name: 'мобильный',
       description: 'только маршруты для мобильного интернета',
-      traffic_limit_gb: standard.trafficGb,
+      traffic_limit_gb: 100,
       device_limit: standard.deviceLimit,
       tier_level: 2,
       periods: guestPeriods([160, 440, 840, 1600]),
