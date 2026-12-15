@@ -43,6 +43,7 @@ import {
 } from '../components/subscription/manage/ReissueLinkButton';
 import { DevicesPanel } from '../components/subscription/manage/DevicesPanel';
 import { ConnectGuidePanel } from '../megafort/ConnectGuidePanel';
+import { MobileTrafficPanel } from '../megafort/MobileTrafficPanel';
 import { RoutingPanel } from '../megafort/RoutingPanel';
 import { RecurringPanels } from '../components/subscription/manage/RecurringPanels';
 import { DeviceTopupSheet } from '../components/subscription/sheets/DeviceTopupSheet';
@@ -1133,6 +1134,7 @@ export default function Subscription() {
           }}
         >
           <ConnectGuidePanel />
+          <MobileTrafficPanel subscriptionId={subscriptionId} />
           <RoutingPanel subscriptionId={subscriptionId} />
         </div>
       )}

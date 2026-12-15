@@ -15,6 +15,7 @@ import { AutopayToggle } from '@/components/subscription/manage/AutopayToggle';
 import { DailyPausePanel } from '@/components/subscription/manage/DailyPausePanel';
 import { DevicesPanel } from '@/components/subscription/manage/DevicesPanel';
 import { ConnectGuidePanel } from '@/megafort/ConnectGuidePanel';
+import { MobileTrafficPanel } from '@/megafort/MobileTrafficPanel';
 import { RoutingPanel } from '@/megafort/RoutingPanel';
 import { RecurringPanels } from '@/components/subscription/manage/RecurringPanels';
 import {
@@ -365,6 +366,8 @@ export default function SubscriptionLite() {
               onClick={() => setPanel('devicesList')}
             />
           )}
+
+          <MobileTrafficPanel subscriptionId={subscriptionId} compact />
 
           {panel === 'routing' ? (
             <div className="py-4">

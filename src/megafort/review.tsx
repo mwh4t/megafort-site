@@ -124,7 +124,7 @@ const guestCheckout: LandingConfig = {
       id: 8,
       name: 'мобильный',
       description: 'только маршруты для мобильного интернета',
-      traffic_limit_gb: 100,
+      traffic_limit_gb: 80,
       device_limit: standard.deviceLimit,
       tier_level: 2,
       periods: guestPeriods([160, 440, 840, 1600]),
@@ -177,6 +177,21 @@ const methods: PaymentMethod[] = [
     open_url_direct: true,
   },
 ];
+const mobileTrafficState = {
+  available: true,
+  kind: 'combo' as const,
+  used_gb: 2.1,
+  base_gb: 40,
+  purchased_gb: 0,
+  limit_gb: 40,
+  trimmed: false,
+  packages: [
+    { gb: 10, price_kopeks: 4000 },
+    { gb: 25, price_kopeks: 8000 },
+    { gb: 50, price_kopeks: 14000 },
+  ],
+};
+
 const responses: Readonly<Record<string, unknown>> = {
   '/cabinet/auth/me': user,
   '/cabinet/auth/me/avatar': { photo_url: null },
@@ -246,6 +261,8 @@ apiClient.defaults.adapter = async (config) => {
       data = { ...balance };
     } else if (url === '/cabinet/subscription') {
       data = { has_subscription: true, subscription: { ...subscription } };
+    } else if (url.split('?')[0] === '/cabinet/subscription/mobile-traffic') {
+      data = { ...mobileTrafficState, balance_kopeks: balance.balance_kopeks };
     } else if (url === '/cabinet/subscriptions') {
       data = {
         multi_tariff_enabled: false,
@@ -334,6 +351,24 @@ apiClient.defaults.adapter = async (config) => {
           `/review/payment-example?amount=${period.price_kopeks / 100}&source=checkout&mode=${mode}`,
           location.origin,
         ).href,
+      };
+    }
+  }
+  if (method === 'post' && url.split('?')[0] === '/cabinet/subscription/mobile-traffic/buy') {
+    const gb = Number(body.gb);
+    const pkg = mobileTrafficState.packages.find((item) => item.gb === gb);
+    if (pkg && pkg.price_kopeks <= balance.balance_kopeks) {
+      balance.balance_kopeks -= pkg.price_kopeks;
+      balance.balance_rubles = balance.balance_kopeks / 100;
+      mobileTrafficState.purchased_gb += pkg.gb;
+      mobileTrafficState.limit_gb += pkg.gb;
+      data = {
+        ok: true,
+        detail: `добавлено +${pkg.gb} гб мобильного трафика`,
+        gb: pkg.gb,
+        price_kopeks: pkg.price_kopeks,
+        new_balance_kopeks: balance.balance_kopeks,
+        status: { ...mobileTrafficState, balance_kopeks: balance.balance_kopeks },
       };
     }
   }
