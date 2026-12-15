@@ -4,28 +4,81 @@ import {
   FiArrowRight,
   FiCheck,
   FiChevronDown,
+  FiCopy,
+  FiEdit2,
   FiEye,
   FiEyeOff,
   FiLogOut,
+  FiPlus,
   FiPower,
   FiRefreshCw,
   FiSmartphone,
+  FiTrash2,
   FiWifi,
 } from 'react-icons/fi';
 import './home.css';
 
-type State = { name: string; vpn: boolean; total?: number; passed?: number };
+type CheckItem = { name: string; state: string; hint?: string };
+type RouterEntry = {
+  id: number;
+  name: string;
+  firmware: string;
+  vpn: boolean | null;
+  online: boolean;
+  self_enrolled: boolean;
+};
+type EnrollSession = {
+  token: string;
+  expires_at: string;
+  cmd_win: string;
+  cmd_unix: string;
+  cmd_router: string;
+};
+type State = {
+  name?: string;
+  vpn?: boolean | null;
+  total?: number;
+  passed?: number;
+  checks?: CheckItem[];
+  routers?: RouterEntry[];
+  limit?: number;
+  can_add?: boolean;
+  active_router_id?: number | null;
+  status?: string;
+  router_name?: string;
+  token?: string;
+  expires_at?: string;
+  cmd_win?: string;
+  cmd_unix?: string;
+  cmd_router?: string;
+};
 type Mode = 'login' | 'activate' | 'loading' | 'home';
-type Action = 'status' | 'vpn' | 'check' | 'login' | 'activate' | 'logout';
+type Action =
+  | 'status'
+  | 'vpn'
+  | 'check'
+  | 'login'
+  | 'activate'
+  | 'logout'
+  | 'rename'
+  | 'enroll_start'
+  | 'enroll_status'
+  | 'revoke';
+type CmdTab = 'win' | 'unix' | 'router';
+
 const errorText: Record<string, string> = {
   login: 'проверь почту и пароль',
   invite: 'код не подходит или истёк. проверь адрес и код или попроси новый у специалиста',
   panel: 'приглашение нужно проверить у специалиста по установке',
   claimed: 'аккаунт уже связан с подпиской. попробуй войти или обратись к специалисту',
   email: 'проверь адрес почты',
-  request: 'пароль должен содержать от 12 символов и занимать не больше 72 байт',
+  request: 'проверь введённые данные (пароль от 12 символов, имя до 40 символов)',
   consent: 'для регистрации подтверди согласие с условиями',
   owner: 'роутер не привязан к этой учётной записи или подписка недоступна. обратись к специалисту',
+  limit: 'в подписке уже заняты все места для роутеров',
+  busy: 'для этой подписки уже идёт настройка или проверка роутера. подожди немного',
+  token: 'код подключения истёк или неверный. получи новый код',
+  revoke: 'этот роутер подключён вручную. для отключения обратись к специалисту',
   rate: 'слишком много попыток. подожди немного и попробуй снова',
   session: 'время входа истекло. войди ещё раз',
   unconfirmed: 'роутер пока не подтвердил изменение. обнови состояние',
@@ -53,30 +106,96 @@ async function api(action: Action, data: Record<string, unknown> = {}): Promise<
     window.clearTimeout(timer);
   }
 }
+
 const errorCode = (error: unknown) =>
-  error instanceof Error && Object.keys(errorText).includes(error.message)
-    ? error.message
-    : 'network';
+  error instanceof Error && Object.keys(errorText).includes(error.message) ? error.message : 'network';
+
+function normalizeRouters(body: State): {
+  routers: RouterEntry[];
+  activeId: number | null;
+  limit: number;
+  canAdd: boolean;
+} {
+  if (Array.isArray(body.routers)) {
+    const first = body.routers[0];
+    return {
+      routers: body.routers,
+      activeId: body.active_router_id ?? (first ? first.id : null),
+      limit: body.limit ?? Math.max(1, body.routers.length),
+      canAdd: Boolean(body.can_add),
+    };
+  }
+  if (typeof body.vpn === 'boolean') {
+    return {
+      routers: [
+        {
+          id: 0,
+          name: body.name || 'домашний роутер',
+          firmware: 'openwrt',
+          vpn: body.vpn,
+          online: true,
+          self_enrolled: false,
+        },
+      ],
+      activeId: 0,
+      limit: 1,
+      canAdd: false,
+    };
+  }
+  return { routers: [], activeId: null, limit: 1, canAdd: false };
+}
 
 export function Page() {
   const [mode, setMode] = useState<Mode>('loading');
-  const [router, setRouter] = useState<State | null>(null);
+  const [routers, setRouters] = useState<RouterEntry[]>([]);
+  const [activeId, setActiveId] = useState<number | null>(null);
+  const [limit, setLimit] = useState(1);
+  const [canAdd, setCanAdd] = useState(false);
+  const [diag, setDiag] = useState<{ total: number; passed: number; checks?: CheckItem[] } | null>(null);
   const [busy, setBusy] = useState<Action | null>(null);
-  const [ask, setAsk] = useState(false);
+  const [ask, setAsk] = useState<'vpn' | 'revoke' | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [renameValue, setRenameValue] = useState('');
+  const [enroll, setEnroll] = useState<EnrollSession | null>(null);
+  const [enrollNote, setEnrollNote] = useState('');
+  const [cmdTab, setCmdTab] = useState<CmdTab>('win');
+  const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
   const [visible, setVisible] = useState(false);
+
+  const activeRouter = routers.find((r) => r.id === activeId) ?? routers[0] ?? null;
+
+  function applySnapshot(body: State, preferredId?: number | null) {
+    const next = normalizeRouters(body);
+    setRouters(next.routers);
+    setLimit(next.limit);
+    setCanAdd(next.canAdd);
+    if (preferredId && next.routers.some((r) => r.id === preferredId)) {
+      setActiveId(preferredId);
+    } else {
+      setActiveId(next.activeId);
+    }
+    if (body.total !== undefined && body.passed !== undefined) {
+      setDiag({ total: body.total, passed: body.passed, checks: body.checks });
+    }
+  }
 
   async function run(action: Action, data: Record<string, unknown> = {}) {
     if (busy) return;
     setNotice('');
-    setAsk(false);
+    if (action !== 'enroll_status') {
+      setAsk(null);
+    }
     setBusy(action);
     let stage = action;
     try {
       if (action === 'logout') {
         await api('logout');
         setMode('login');
-        setRouter(null);
+        setRouters([]);
+        setActiveId(null);
+        setEnroll(null);
+        setDiag(null);
         return;
       }
       if (action === 'login' || action === 'activate') {
@@ -87,31 +206,75 @@ export function Page() {
         setMode('loading');
       }
       const next = await api(stage, data);
-      if (typeof next.vpn !== 'boolean') throw new Error('network');
-      setRouter(next);
+      if (stage === 'enroll_start') {
+        if (!next.token) throw new Error('network');
+        setEnroll({
+          token: next.token,
+          expires_at: next.expires_at || '',
+          cmd_win: next.cmd_win || '',
+          cmd_unix: next.cmd_unix || '',
+          cmd_router: next.cmd_router || '',
+        });
+        setEnrollNote('выполни команду на компьютере в сети нового роутера и нажми проверку');
+        setCopied(false);
+        return;
+      }
+      if (stage === 'enroll_status') {
+        if (next.status === 'completed') {
+          setEnroll(null);
+          setEnrollNote('');
+          applySnapshot(next);
+          setMode('home');
+          return;
+        }
+        if (next.status === 'claimed') {
+          setEnrollNote('роутер на связи, завершаю настройку...');
+        } else if (next.status === 'pending') {
+          setEnrollNote('пока не вижу роутер. выполни команду и проверь ещё раз');
+        } else {
+          setEnroll(null);
+          setEnrollNote('');
+          setNotice(errorText.token);
+        }
+        return;
+      }
+      if (!Array.isArray(next.routers) && typeof next.vpn !== 'boolean') {
+        throw new Error('network');
+      }
+      const keepId = typeof data.router_id === 'number' ? data.router_id : undefined;
+      if (stage !== 'check') setDiag(null);
+      if (stage === 'rename') setRenaming(false);
+      applySnapshot(next, keepId);
       setMode('home');
     } catch (error) {
       const code = errorCode(error);
       if (code === 'session') {
         setMode('login');
-        setRouter(null);
+        setRouters([]);
+        setActiveId(null);
+        setEnroll(null);
         if (mode === 'loading') return;
       } else if (stage === 'status' || stage === 'vpn' || stage === 'check') {
         setMode('home');
-        setRouter(null);
+        if (routers.length === 0) {
+          setRouters([]);
+        } else if (activeRouter) {
+          setRouters((prev) => prev.map((r) => (r.id === activeRouter.id ? { ...r, vpn: null, online: false } : r)));
+        }
       }
       setNotice(errorText[code]);
     } finally {
       setBusy(null);
     }
   }
-  // Load the session only on mount. Subsequent refreshes are explicit.
+
   const readSession = useEffectEvent(() => {
     void run('status');
   });
   useEffect(() => {
     readSession();
   }, []);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -127,9 +290,45 @@ export function Page() {
         return;
       }
       void run('activate', { ...data, code: form.get('code'), consent: form.has('consent') });
-    } else void run('login', data);
+    } else {
+      void run('login', data);
+    }
   }
+
+  function submitRename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeRouter) return;
+    const trimmed = renameValue.trim();
+    if (!trimmed || Array.from(trimmed).length > 40) {
+      setNotice(errorText.request);
+      return;
+    }
+    void run('rename', { router_id: activeRouter.id, display_name: trimmed });
+  }
+
+  function routerPayload(extra: Record<string, unknown> = {}) {
+    return activeRouter && activeRouter.id > 0 ? { router_id: activeRouter.id, ...extra } : extra;
+  }
+
+  async function copyCommand(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setNotice('не удалось скопировать. выдели команду вручную');
+    }
+  }
+
   const first = mode === 'activate';
+  const currentCmd = enroll
+    ? cmdTab === 'win'
+      ? enroll.cmd_win
+      : cmdTab === 'unix'
+        ? enroll.cmd_unix
+        : enroll.cmd_router
+    : '';
+
   return (
     <main>
       <header>
@@ -143,6 +342,7 @@ export function Page() {
           </button>
         )}
       </header>
+
       {mode === 'loading' ? (
         <section role="status">проверяем подключение…</section>
       ) : mode !== 'home' ? (
@@ -172,8 +372,7 @@ export function Page() {
             {first && (
               <>
                 <p>
-                  введи код, который тебе покажет специалист при настройке. он действует 24 часа с
-                  момента выдачи
+                  введи код, который тебе покажет специалист при настройке. он действует 24 часа с момента выдачи
                 </p>
                 <label>
                   код приглашения
@@ -261,75 +460,290 @@ export function Page() {
         </section>
       ) : (
         <>
-          <section>
-            <div className="eyebrow">
-              <FiWifi /> личный кабинет
-            </div>
-            <h1>{router?.name || 'домашний роутер'}</h1>
-            <div className="state" role="status">
-              <i className={router?.vpn ? 'on' : ''} />
-              {busy === 'vpn'
-                ? 'проверяем переключение…'
-                : router
-                  ? `VPN ${router.vpn ? 'вкл' : 'выкл'}`
-                  : 'статус неизвестен'}
-            </div>
-            {router && (
-              <p>
-                {router.vpn
-                  ? 'выбранные сервисы открываются через VPN. остальные сайты работают напрямую'
-                  : 'сайты открываются напрямую. после перезагрузки проверь состояние VPN'}
-              </p>
-            )}
-            {notice && <p role="alert">{notice}</p>}
-            {router &&
-              (ask ? (
-                <div className="confirm">
-                  <p>
-                    {router.vpn
-                      ? 'выключить VPN для всех устройств в этой сети? часть сайтов может перестать открываться'
-                      : 'включить VPN для всех устройств в этой сети?'}
-                  </p>
-                  <div className="actions">
-                    <button onClick={() => setAsk(false)}>отмена</button>
-                    <button className="main" onClick={() => run('vpn', { enabled: !router.vpn })}>
-                      {router.vpn ? 'выключить' : 'включить'}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button className="main" disabled={!!busy} onClick={() => setAsk(true)}>
-                  <FiPower />
-                  {router.vpn ? 'выключить VPN' : 'включить VPN'}
+          {routers.length > 1 && (
+            <div className="router-switcher" role="navigation" aria-label="роутеры">
+              {routers.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className="router-pill"
+                  aria-current={activeRouter?.id === r.id ? 'true' : undefined}
+                  disabled={!!busy}
+                  onClick={() => {
+                    setActiveId(r.id);
+                    setDiag(null);
+                    setAsk(null);
+                    setRenaming(false);
+                    setNotice('');
+                  }}
+                >
+                  <i className={`dot ${r.vpn ? 'on' : r.online ? '' : 'off'}`} />
+                  {r.name}
                 </button>
               ))}
-            {!ask && (
-              <div className="actions">
-                <button disabled={!!busy} onClick={() => run('status')}>
-                  <FiRefreshCw />
-                  {busy === 'status' ? 'обновляем…' : 'обновить'}
-                </button>
-                {router && (
-                  <button disabled={!!busy} onClick={() => run('check')}>
-                    <FiCheck />
-                    {busy === 'check' ? 'проверяем…' : 'диагностика'}
+            </div>
+          )}
+
+          {activeRouter ? (
+            <section>
+              <div className="eyebrow">
+                <FiWifi /> личный кабинет
+              </div>
+              <div className="title-row">
+                <h1>{activeRouter.name}</h1>
+                {activeRouter.id > 0 && (
+                  <button
+                    type="button"
+                    className="quiet icon-btn"
+                    aria-label="переименовать роутер"
+                    disabled={!!busy}
+                    onClick={() => {
+                      setRenameValue(activeRouter.name);
+                      setRenaming(!renaming);
+                      setNotice('');
+                    }}
+                  >
+                    <FiEdit2 />
                   </button>
                 )}
               </div>
-            )}
-            {router?.total !== undefined && (
-              <p role="status">
-                {router.total > 0
-                  ? `пройдено проверок · ${router.passed} из ${router.total}`
-                  : 'нет результатов'}
-                {router.passed !== router.total && ' · проверь состояние VPN и повтори позже'}
+
+              {renaming && (
+                <form className="rename-form" onSubmit={submitRename}>
+                  <label>
+                    новое название роутера
+                    <input
+                      value={renameValue}
+                      onChange={(e) => setRenameValue(e.target.value)}
+                      maxLength={40}
+                      required
+                      placeholder="до 40 символов"
+                    />
+                  </label>
+                  <div className="actions">
+                    <button type="button" onClick={() => setRenaming(false)}>
+                      отмена
+                    </button>
+                    <button type="submit" className="main" disabled={!!busy}>
+                      сохранить
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              <div className="topo" aria-hidden="true">
+                <div className="topo-node">
+                  <span>устройства</span>
+                  <strong>Wi-Fi дома</strong>
+                </div>
+                <div className={`topo-line ${activeRouter.vpn ? 'on' : ''}`} />
+                <div className="topo-node">
+                  <span>роутер</span>
+                  <strong>{activeRouter.firmware === 'keenetic' ? 'Keenetic' : 'OpenWrt'}</strong>
+                </div>
+                <div className={`topo-line ${activeRouter.vpn ? 'on' : ''}`} />
+                <div className="topo-node">
+                  <span>выход</span>
+                  <strong>{activeRouter.vpn ? 'Megafort' : 'напрямую'}</strong>
+                </div>
+              </div>
+
+              <div className="state" role="status">
+                <i className={`dot ${activeRouter.vpn ? 'on' : activeRouter.vpn === false ? '' : 'off'}`} />
+                {busy === 'vpn'
+                  ? 'проверяем переключение…'
+                  : activeRouter.vpn === true
+                    ? 'VPN вкл'
+                    : activeRouter.vpn === false
+                      ? 'VPN выкл'
+                      : 'статус неизвестен'}
+              </div>
+
+              {activeRouter.vpn !== null && (
+                <p>
+                  {activeRouter.vpn
+                    ? 'выбранные сервисы открываются через VPN. остальные сайты работают напрямую'
+                    : 'сайты открываются напрямую. после перезагрузки проверь состояние VPN'}
+                </p>
+              )}
+
+              {notice && <p role="alert">{notice}</p>}
+
+              {activeRouter.vpn !== null &&
+                (ask === 'vpn' ? (
+                  <div className="confirm">
+                    <p>
+                      {activeRouter.vpn
+                        ? 'выключить VPN для всех устройств в этой сети? часть сайтов может перестать открываться'
+                        : 'включить VPN для всех устройств в этой сети?'}
+                    </p>
+                    <div className="actions">
+                      <button onClick={() => setAsk(null)}>отмена</button>
+                      <button
+                        className="main"
+                        onClick={() => run('vpn', routerPayload({ enabled: !activeRouter.vpn }))}
+                      >
+                        {activeRouter.vpn ? 'выключить' : 'включить'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button className="main" disabled={!!busy} onClick={() => setAsk('vpn')}>
+                    <FiPower />
+                    {activeRouter.vpn ? 'выключить VPN' : 'включить VPN'}
+                  </button>
+                ))}
+
+              {ask !== 'vpn' && (
+                <div className="actions">
+                  <button disabled={!!busy} onClick={() => run('status', routerPayload())}>
+                    <FiRefreshCw />
+                    {busy === 'status' ? 'обновляем…' : 'обновить'}
+                  </button>
+                  {activeRouter.online && (
+                    <button disabled={!!busy} onClick={() => run('check', routerPayload())}>
+                      <FiCheck />
+                      {busy === 'check' ? 'проверяем…' : 'диагностика'}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {diag && (
+                <>
+                  <p role="status">
+                    {diag.total > 0 ? `пройдено проверок · ${diag.passed} из ${diag.total}` : 'нет результатов'}
+                    {diag.passed !== diag.total && ' · проверь состояние VPN и повтори позже'}
+                  </p>
+                  {diag.checks && diag.checks.length > 0 && (
+                    <div className="checks-list">
+                      {diag.checks.map((c, idx) => (
+                        <div className="check-row" key={`${c.name}-${idx}`}>
+                          <span>{c.name}</span>
+                          <span className={`check-state ${c.state}`}>
+                            {c.state === 'ok' ? 'ok' : c.state === 'off' ? 'выкл' : c.hint || 'ошибка'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              <p className="note">
+                переключение действует на домашнюю сеть. для проверки заново открой сайт через несколько секунд
               </p>
-            )}
-            <p className="note">
-              переключение действует на домашнюю сеть. для проверки заново открой сайт через
-              несколько секунд
-            </p>
-          </section>
+            </section>
+          ) : (
+            <section>
+              <div className="eyebrow">
+                <FiWifi /> личный кабинет
+              </div>
+              <div className="title-row">
+                <h1>подключение роутера</h1>
+              </div>
+              <p>
+                к этой учётной записи ещё не привязан роутер. подключи устройство, чтобы управлять VPN из браузера
+              </p>
+              {notice && <p role="alert">{notice}</p>}
+              {!enroll && canAdd && (
+                <button className="main" disabled={!!busy} onClick={() => run('enroll_start')}>
+                  <FiPlus />
+                  {busy === 'enroll_start' ? 'создаём код…' : 'подключить роутер'}
+                </button>
+              )}
+              <div className="actions">
+                <button disabled={!!busy} onClick={() => run('status')}>
+                  <FiRefreshCw />
+                  обновить
+                </button>
+              </div>
+            </section>
+          )}
+
+          {canAdd && !enroll && activeRouter && (
+            <section style={{ marginTop: 12 }}>
+              <div className="meta-badge">
+                <FiWifi /> роутеров подключено · {routers.length} из {limit}
+              </div>
+              <div className="actions">
+                <button disabled={!!busy} onClick={() => run('enroll_start')}>
+                  <FiPlus />
+                  {busy === 'enroll_start' ? 'создаём код…' : 'добавить роутер'}
+                </button>
+              </div>
+            </section>
+          )}
+
+          {enroll && (
+            <section style={{ marginTop: 12 }}>
+              <div className="eyebrow">
+                <FiPlus /> код {enroll.token} · действует 25 мин
+              </div>
+              <h2 style={{ marginTop: 8 }}>установка на роутер</h2>
+              <p>
+                подключи компьютер к новому роутеру по кабелю или Wi-Fi и выполни команду ниже. скрипт сам найдёт
+                роутер и при желании поможет переименовать Wi-Fi
+              </p>
+              <div className="tabs">
+                {(
+                  [
+                    ['win', 'Windows'],
+                    ['unix', 'Mac / Linux'],
+                    ['router', 'по SSH'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={cmdTab === key}
+                    onClick={() => {
+                      setCmdTab(key);
+                      setCopied(false);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="cmd-box">
+                <div className="cmd-head">
+                  <span className="note" style={{ margin: 0 }}>
+                    {cmdTab === 'win'
+                      ? 'PowerShell на компьютере'
+                      : cmdTab === 'unix'
+                        ? 'Терминал на компьютере'
+                        : 'внутри SSH роутера'}
+                  </span>
+                  <button type="button" className="quiet" onClick={() => copyCommand(currentCmd)}>
+                    <FiCopy />
+                    {copied ? 'скопировано' : 'копировать'}
+                  </button>
+                </div>
+                <pre>{currentCmd}</pre>
+              </div>
+              {enrollNote && (
+                <p role="status" className="note">
+                  {enrollNote}
+                </p>
+              )}
+              <div className="actions">
+                <button type="button" onClick={() => setEnroll(null)}>
+                  отмена
+                </button>
+                <button
+                  type="button"
+                  className="main"
+                  disabled={!!busy}
+                  onClick={() => run('enroll_status', { token: enroll.token })}
+                >
+                  <FiCheck />
+                  {busy === 'enroll_status' ? 'проверяем…' : 'проверить подключение'}
+                </button>
+              </div>
+            </section>
+          )}
+
           <details>
             <summary>
               <FiSmartphone />
@@ -338,15 +752,47 @@ export function Page() {
             </summary>
             <p>дома подключись к Wi-Fi роутера. дополнительное приложение не нужно</p>
             <p>
-              для мобильного интернета и других сетей понадобится отдельный доступ. оплата на сайте
-              пока на согласовании. свяжись со специалистом по установке, чтобы узнать об открытии
-              продаж
+              для мобильного интернета и других сетей понадобится отдельный доступ. оплата на сайте пока на
+              согласовании. свяжись со специалистом по установке, чтобы узнать об открытии продаж
             </p>
             <p>
-              после покупки открой подписку на телефоне, установи Happ и импортируй подписку. доступ
-              к настройкам роутера остаётся в этом кабинете
+              после покупки открой подписку на телефоне, установи Happ и импортируй подписку. доступ к настройкам
+              роутера остаётся в этом кабинете
             </p>
           </details>
+
+          {activeRouter?.self_enrolled && (
+            <details>
+              <summary>
+                <FiTrash2 />
+                отключить роутер
+                <FiChevronDown />
+              </summary>
+              <p>туннель и ключ управления будут отозваны на сервере, а место в подписке освободится</p>
+              {ask === 'revoke' ? (
+                <div className="confirm">
+                  <p>отключить «{activeRouter.name}» от учётной записи?</p>
+                  <div className="actions">
+                    <button onClick={() => setAsk(null)}>отмена</button>
+                    <button
+                      className="danger"
+                      disabled={!!busy}
+                      onClick={() => run('revoke', { router_id: activeRouter.id })}
+                    >
+                      да, отключить
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="actions">
+                  <button type="button" className="danger" onClick={() => setAsk('revoke')}>
+                    <FiTrash2 />
+                    отключить роутер
+                  </button>
+                </div>
+              )}
+            </details>
+          )}
         </>
       )}
       <footer>
@@ -356,5 +802,6 @@ export function Page() {
     </main>
   );
 }
+
 const root = document.getElementById('root');
 if (root) createRoot(root).render(<Page />);

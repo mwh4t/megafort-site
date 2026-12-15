@@ -4,8 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Page } from './home';
 
 const request = vi.fn();
-const reply = (data: object, ok = true) =>
-  request.mockResolvedValueOnce({ ok, json: async () => data });
+const reply = (data: object, ok = true) => request.mockResolvedValueOnce({ ok, json: async () => data });
 const active = { name: 'квартира', vpn: true };
 const expired = { error: 'session' };
 
@@ -60,7 +59,16 @@ it('registers through a one-use invitation, keeps phone sales closed and logs ou
 it('confirms a change and uses the response from the router', async () => {
   reply(active);
   reply({ ...active, vpn: false });
-  reply({ ...active, vpn: false, total: 2, passed: 2 });
+  reply({
+    ...active,
+    vpn: false,
+    total: 2,
+    passed: 2,
+    checks: [
+      { name: 'Роутер на связи', state: 'ok', hint: '' },
+      { name: 'Интернет', state: 'ok', hint: '' },
+    ],
+  });
   render(<Page />);
   fireEvent.click(await screen.findByText('выключить VPN'));
   fireEvent.click(screen.getByText('отмена'));
@@ -72,6 +80,7 @@ it('confirms a change and uses the response from the router', async () => {
   expect(JSON.parse(request.mock.calls[1][1].body)).toEqual({ enabled: false });
   fireEvent.click(screen.getByText('диагностика'));
   await screen.findByText(/2 из 2/);
+  expect(screen.getByText('Роутер на связи')).toBeTruthy();
 });
 
 it('withdraws the toggle when the router stops confirming state', async () => {
@@ -85,4 +94,51 @@ it('withdraws the toggle when the router stops confirming state', async () => {
   expect(screen.queryByText('включить VPN')).toBeNull();
   fireEvent.click(screen.getByText('обновить'));
   await waitFor(() => expect(screen.getByText('первое подключение')).toBeTruthy());
+});
+
+it('supports empty cabinet enrollment, multi-router rename, and revoke', async () => {
+  reply({ routers: [], limit: 2, can_add: true, active_router_id: null });
+  reply({
+    token: 'ABCDE-23456',
+    expires_at: '2026-12-16T00:00:00Z',
+    cmd_win: '& ([scriptblock]::Create((irm https://megafort.org/r.ps1))) ABCDE-23456',
+    cmd_unix: 'curl -fsSL https://megafort.org/r -o /tmp/mf.sh && sh /tmp/mf.sh ABCDE-23456',
+    cmd_router: 'wget -qO /tmp/mf.sh https://megafort.org/r && sh /tmp/mf.sh ABCDE-23456',
+  });
+  reply({
+    status: 'completed',
+    router_name: 'Xiaomi Mi Router 3G',
+    routers: [{ id: 15, name: 'Xiaomi Mi Router 3G', firmware: 'openwrt', vpn: true, online: true, self_enrolled: true }],
+    limit: 2,
+    can_add: true,
+    active_router_id: 15,
+  });
+  reply({
+    routers: [{ id: 15, name: 'Квартира 1', firmware: 'openwrt', vpn: true, online: true, self_enrolled: true }],
+    limit: 2,
+    can_add: true,
+    active_router_id: 15,
+  });
+  reply({ routers: [], limit: 2, can_add: true, active_router_id: null });
+
+  render(<Page />);
+  fireEvent.click(await screen.findByText('подключить роутер'));
+  await screen.findByText(/действует 25 мин/);
+  fireEvent.click(screen.getByText('Mac / Linux'));
+  expect(screen.getByText(/curl -fsSL/)).toBeTruthy();
+
+  fireEvent.click(screen.getByText('проверить подключение'));
+  await screen.findByText('Xiaomi Mi Router 3G');
+
+  fireEvent.click(screen.getByLabelText('переименовать роутер'));
+  const renameInput = screen.getByPlaceholderText('до 40 символов');
+  fireEvent.change(renameInput, { target: { value: 'Квартира 1' } });
+  fireEvent.submit(renameInput.closest('form')!);
+  await screen.findByText('Квартира 1');
+  expect(JSON.parse(request.mock.calls[3][1].body)).toEqual({ router_id: 15, display_name: 'Квартира 1' });
+
+  const revokeBtn = screen.getAllByRole('button', { name: 'отключить роутер' })[0];
+  fireEvent.click(revokeBtn);
+  fireEvent.click(screen.getByText('да, отключить'));
+  await screen.findByText('подключить роутер');
 });
