@@ -662,7 +662,7 @@ export function Page() {
           )}
 
           {canAdd && !enroll && activeRouter && (
-            <section style={{ marginTop: 12 }}>
+            <section className="stack-card">
               <div className="meta-badge">
                 <FiWifi /> роутеров подключено · {routers.length} из {limit}
               </div>
@@ -676,11 +676,11 @@ export function Page() {
           )}
 
           {enroll && (
-            <section style={{ marginTop: 12 }}>
+            <section className="stack-card">
               <div className="eyebrow">
                 <FiPlus /> код {enroll.token} · действует 25 мин
               </div>
-              <h2 style={{ marginTop: 8 }}>установка на роутер</h2>
+              <h2 className="mt-8">установка на роутер</h2>
               <p>
                 подключи компьютер к новому роутеру по кабелю или Wi-Fi и выполни команду ниже. скрипт сам найдёт
                 роутер и при желании поможет переименовать Wi-Fi
@@ -708,7 +708,7 @@ export function Page() {
               </div>
               <div className="cmd-box">
                 <div className="cmd-head">
-                  <span className="note" style={{ margin: 0 }}>
+                  <span className="note m-0">
                     {cmdTab === 'win'
                       ? 'PowerShell на компьютере'
                       : cmdTab === 'unix'

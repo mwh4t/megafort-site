@@ -503,6 +503,18 @@ footer {
   color: var(--ink);
 }
 
+.stack-card {
+  margin-top: 12px;
+}
+
+.mt-8 {
+  margin-top: 8px;
+}
+
+.m-0 {
+  margin: 0;
+}
+
 .actions {
   margin-top: 12px;
   flex-wrap: wrap;
