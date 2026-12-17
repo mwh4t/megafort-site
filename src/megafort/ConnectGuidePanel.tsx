@@ -5,42 +5,116 @@ import { getGlassColors } from '@/utils/glassTheme';
 
 type PlatformId = 'ios' | 'android' | 'windows' | 'macos';
 
+interface AppLink {
+  name: string;
+  note: string;
+  storeLabel: string;
+  storeUrl: string;
+  altLabel?: string;
+  altUrl?: string;
+}
+
 interface PlatformGuide {
   id: PlatformId;
   label: string;
-  storeLabel: string;
-  storeUrl: string;
-  installHint: string;
+  apps: AppLink[];
+  ruStoreWarning?: string;
 }
 
 const PLATFORMS: PlatformGuide[] = [
   {
     id: 'ios',
     label: 'iOS',
-    storeLabel: 'App Store',
-    storeUrl: 'https://apps.apple.com/app/happ-proxy-utility/id6504287215',
-    installHint: 'открой App Store и установи Happ (или скачай с happ.su)',
+    apps: [
+      {
+        name: 'Happ',
+        note: 'основной вариант',
+        storeLabel: 'App Store',
+        storeUrl: 'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215',
+        altLabel: 'если недоступен',
+        altUrl: 'https://happ.info/ru/apple-region/',
+      },
+      {
+        name: 'INCY',
+        note: 'альтернатива',
+        storeLabel: 'App Store',
+        storeUrl: 'https://apps.apple.com/us/app/incy/id6756943388',
+        altLabel: 'incy.cc',
+        altUrl: 'https://incy.cc/',
+      },
+      {
+        name: 'v2RayTun',
+        note: 'альтернатива',
+        storeLabel: 'v2raytun.com',
+        storeUrl: 'https://v2raytun.com/',
+      },
+    ],
+    ruStoreWarning:
+      'Happ и INCY скрыты в российском App Store, а в поиске бывают фейковые клоны · ставь только по прямым ссылкам выше',
   },
   {
     id: 'android',
     label: 'Android',
-    storeLabel: 'Google Play',
-    storeUrl: 'https://play.google.com/store/apps/details?id=com.happproxy',
-    installHint: 'установи Happ из Google Play или скачай APK с happ.su',
+    apps: [
+      {
+        name: 'Happ',
+        note: 'основной вариант',
+        storeLabel: 'Google Play',
+        storeUrl: 'https://play.google.com/store/apps/details?id=com.happproxy',
+        altLabel: 'happ.su',
+        altUrl: 'https://happ.su/',
+      },
+      {
+        name: 'INCY',
+        note: 'альтернатива',
+        storeLabel: 'Google Play',
+        storeUrl: 'https://play.google.com/store/apps/details?id=llc.itdev.incy',
+        altLabel: 'incy.cc',
+        altUrl: 'https://incy.cc/',
+      },
+      {
+        name: 'v2RayTun',
+        note: 'альтернатива',
+        storeLabel: 'Google Play',
+        storeUrl: 'https://play.google.com/store/apps/details?id=com.v2raytun.android',
+        altLabel: 'v2raytun.com',
+        altUrl: 'https://v2raytun.com/',
+      },
+    ],
+    ruStoreWarning: 'в поиске попадаются клоны · ставь только по прямым ссылкам выше',
   },
   {
     id: 'windows',
     label: 'Windows',
-    storeLabel: 'happ.su',
-    storeUrl: 'https://happ.su/',
-    installHint: 'скачай установщик Happ для Windows с сайта happ.su',
+    apps: [
+      { name: 'Happ', note: 'основной вариант', storeLabel: 'happ.su', storeUrl: 'https://happ.su/' },
+      { name: 'INCY', note: 'альтернатива', storeLabel: 'incy.cc', storeUrl: 'https://incy.cc/' },
+      { name: 'v2RayTun', note: 'альтернатива', storeLabel: 'v2raytun.com', storeUrl: 'https://v2raytun.com/' },
+    ],
   },
   {
     id: 'macos',
     label: 'macOS',
-    storeLabel: 'App Store',
-    storeUrl: 'https://apps.apple.com/app/happ-proxy-utility/id6504287215',
-    installHint: 'установи Happ для macOS из App Store или скачай dmg с happ.su',
+    apps: [
+      {
+        name: 'Happ',
+        note: 'основной вариант',
+        storeLabel: 'App Store',
+        storeUrl: 'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215',
+        altLabel: 'happ.su',
+        altUrl: 'https://happ.su/',
+      },
+      {
+        name: 'INCY',
+        note: 'альтернатива',
+        storeLabel: 'App Store',
+        storeUrl: 'https://apps.apple.com/us/app/incy/id6756943388',
+        altLabel: 'incy.cc',
+        altUrl: 'https://incy.cc/',
+      },
+      { name: 'v2RayTun', note: 'альтернатива', storeLabel: 'v2raytun.com', storeUrl: 'https://v2raytun.com/' },
+    ],
+    ruStoreWarning: 'Happ и INCY скрыты в российском App Store · используй прямые ссылки выше',
   },
 ];
 
@@ -76,7 +150,7 @@ export function ConnectGuidePanel({ compact = false }: ConnectGuidePanelProps) {
             как подключить
           </h3>
           <p className="text-xs lowercase" style={{ color: g.textMuted }}>
-            3 шага для запуска в Happ
+            3 шага для запуска в Happ, INCY или v2RayTun
           </p>
         </div>
         <a
@@ -111,34 +185,65 @@ export function ConnectGuidePanel({ compact = false }: ConnectGuidePanelProps) {
       </div>
 
       <ol
-        className="space-y-2 rounded-2xl border p-3.5 text-xs leading-relaxed"
+        className="space-y-2.5 rounded-2xl border p-3.5 text-xs leading-relaxed"
         style={{
           backgroundColor: g.innerBg,
           borderColor: g.innerBorder,
           color: g.textSecondary,
         }}
       >
-        <li>
-          <span className="font-semibold" style={{ color: g.text }}>
-            1.
-          </span>{' '}
-          {active.installHint} ({' '}
-          <a
-            href={active.storeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2"
-            style={{ color: g.text }}
-          >
-            {active.storeLabel}
-          </a>
-          ).
+        <li className="space-y-1.5">
+          <div>
+            <span className="font-semibold" style={{ color: g.text }}>
+              1.
+            </span>{' '}
+            установи одно из приложений по официальной ссылке:
+          </div>
+          <ul className="space-y-1 pl-3">
+            {active.apps.map((app) => (
+              <li key={app.name}>
+                <span className="font-medium" style={{ color: g.text }}>
+                  {app.name}
+                </span>{' '}
+                ({app.note}):{' '}
+                <a
+                  href={app.storeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2"
+                  style={{ color: g.text }}
+                >
+                  {app.storeLabel}
+                </a>
+                {app.altUrl && app.altLabel ? (
+                  <>
+                    {' '}
+                    ·{' '}
+                    <a
+                      href={app.altUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2"
+                      style={{ color: g.text }}
+                    >
+                      {app.altLabel}
+                    </a>
+                  </>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {active.ruStoreWarning ? (
+            <p className="text-[11px]" style={{ color: g.textMuted }}>
+              {active.ruStoreWarning}
+            </p>
+          ) : null}
         </li>
         <li>
           <span className="font-semibold" style={{ color: g.text }}>
             2.
           </span>{' '}
-          нажми «подключиться» в карточке или скопируй ссылку подписки и добавь её в Happ через «+».
+          нажми «подключиться» в карточке или скопируй ссылку подписки и добавь её в приложение через «+».
         </li>
         <li>
           <span className="font-semibold" style={{ color: g.text }}>

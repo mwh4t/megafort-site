@@ -25,9 +25,9 @@ function renderWithQuery(ui: React.ReactElement) {
 }
 
 const packages = [
-  { gb: 10, price_kopeks: 4000 },
-  { gb: 25, price_kopeks: 8000 },
-  { gb: 50, price_kopeks: 14000 },
+  { gb: 20, price_kopeks: 7000 },
+  { gb: 40, price_kopeks: 12000 },
+  { gb: 80, price_kopeks: 22000 },
 ];
 
 describe('MobileTrafficPanel', () => {
@@ -56,16 +56,16 @@ describe('MobileTrafficPanel', () => {
     expect(container.querySelector('[data-testid="mobile-traffic-panel"]')).toBeNull();
   });
 
-  it('shows counter, confirms +10 gb purchase, and avoids em-dashes', async () => {
+  it('shows counter, confirms +20 gb purchase, and avoids em-dashes', async () => {
     const updatedStatus = {
       available: true,
       kind: 'combo' as const,
       used_gb: 2.1,
       base_gb: 40,
-      purchased_gb: 10,
-      limit_gb: 50,
+      purchased_gb: 20,
+      limit_gb: 60,
       trimmed: false,
-      balance_kopeks: 6000,
+      balance_kopeks: 3000,
       packages,
     };
     getStatus
@@ -83,22 +83,22 @@ describe('MobileTrafficPanel', () => {
       .mockResolvedValue(updatedStatus);
     buy.mockResolvedValue({
       ok: true,
-      detail: 'добавлено +10 гб мобильного трафика',
-      gb: 10,
-      price_kopeks: 4000,
-      new_balance_kopeks: 6000,
+      detail: 'добавлено +20 гб мобильного трафика',
+      gb: 20,
+      price_kopeks: 7000,
+      new_balance_kopeks: 3000,
       status: updatedStatus,
     });
 
     const { container } = renderWithQuery(<MobileTrafficPanel subscriptionId={7} />);
     expect(await screen.findByText('2.1 / 40 гб')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: '+10 гб · 40₽' }));
-    fireEvent.click(screen.getByRole('button', { name: 'оплатить 40₽ с баланса' }));
+    fireEvent.click(screen.getByRole('button', { name: '+20 гб · 70₽' }));
+    fireEvent.click(screen.getByRole('button', { name: 'оплатить 70₽ с баланса' }));
 
-    await waitFor(() => expect(buy).toHaveBeenCalledWith(10, 7));
-    expect(await screen.findByText('2.1 / 50 гб')).toBeTruthy();
-    expect(screen.getByText('добавлено +10 гб мобильного трафика')).toBeTruthy();
+    await waitFor(() => expect(buy).toHaveBeenCalledWith(20, 7));
+    expect(await screen.findByText('2.1 / 60 гб')).toBeTruthy();
+    expect(screen.getByText('добавлено +20 гб мобильного трафика')).toBeTruthy();
     expect(container.textContent).not.toContain('—');
   });
 
@@ -122,8 +122,8 @@ describe('MobileTrafficPanel', () => {
     renderWithQuery(<MobileTrafficPanel subscriptionId={7} />);
     expect(await screen.findByText('40.0 / 40 гб')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: '+10 гб · 40₽' }));
-    fireEvent.click(screen.getByRole('button', { name: 'оплатить 40₽ с баланса' }));
+    fireEvent.click(screen.getByRole('button', { name: '+20 гб · 70₽' }));
+    fireEvent.click(screen.getByRole('button', { name: 'оплатить 70₽ с баланса' }));
 
     expect(await screen.findByText('недостаточно средств на балансе')).toBeTruthy();
   });
