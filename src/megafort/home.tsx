@@ -51,6 +51,9 @@ type State = {
   cmd_win?: string;
   cmd_unix?: string;
   cmd_router?: string;
+  uninstalled?: boolean;
+  warning?: string;
+  manual_cmd?: string;
 };
 type Mode = 'login' | 'activate' | 'loading' | 'home';
 type Action =
@@ -153,7 +156,13 @@ export function Page() {
   const [canAdd, setCanAdd] = useState(false);
   const [diag, setDiag] = useState<{ total: number; passed: number; checks?: CheckItem[] } | null>(null);
   const [busy, setBusy] = useState<Action | null>(null);
-  const [ask, setAsk] = useState<'vpn' | 'revoke' | null>(null);
+  const [ask, setAsk] = useState<'vpn' | 'revoke_mode' | 'revoke_u' | 'revoke_k' | null>(null);
+  const [revokeResult, setRevokeResult] = useState<{
+    uninstalled?: boolean;
+    warning?: string;
+    manualCmd?: string;
+  } | null>(null);
+  const [revokeCopied, setRevokeCopied] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [enroll, setEnroll] = useState<EnrollSession | null>(null);
@@ -196,6 +205,7 @@ export function Page() {
         setActiveId(null);
         setEnroll(null);
         setDiag(null);
+        setRevokeResult(null);
         return;
       }
       if (action === 'login' || action === 'activate') {
@@ -241,9 +251,19 @@ export function Page() {
       if (!Array.isArray(next.routers) && typeof next.vpn !== 'boolean') {
         throw new Error('network');
       }
-      const keepId = typeof data.router_id === 'number' ? data.router_id : undefined;
+      const keepId = typeof data.router_id === 'number' && stage !== 'revoke' ? data.router_id : undefined;
       if (stage !== 'check') setDiag(null);
       if (stage === 'rename') setRenaming(false);
+      if (stage === 'revoke') {
+        setRevokeResult({
+          uninstalled: next.uninstalled,
+          warning: next.warning,
+          manualCmd: next.manual_cmd,
+        });
+        setRevokeCopied(false);
+      } else if (stage !== 'status') {
+        setRevokeResult(null);
+      }
       applySnapshot(next, keepId);
       setMode('home');
     } catch (error) {
@@ -761,33 +781,86 @@ export function Page() {
             </p>
           </details>
 
-          {activeRouter?.self_enrolled && (
+          {revokeResult && (
+            <section className="enroll">
+              <p role="status">
+                {revokeResult.uninstalled
+                  ? 'роутер удалён, настройки vpn на устройстве очищены'
+                  : revokeResult.warning || 'роутер отвязан из списка'}
+              </p>
+              {!revokeResult.uninstalled && revokeResult.manualCmd && (
+                <div className="cmd-box">
+                  <div className="cmd-head">
+                    <span className="note m-0">команда для ручной очистки по ssh</span>
+                    <button
+                      type="button"
+                      className="quiet"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(revokeResult.manualCmd || '').then(() => setRevokeCopied(true));
+                      }}
+                    >
+                      <FiCopy />
+                      {revokeCopied ? 'скопировано' : 'копировать'}
+                    </button>
+                  </div>
+                  <pre>{revokeResult.manualCmd}</pre>
+                </div>
+              )}
+            </section>
+          )}
+
+          {activeRouter && activeRouter.id > 0 && (
             <details>
               <summary>
                 <FiTrash2 />
-                отключить роутер
+                удалить роутер
                 <FiChevronDown />
               </summary>
-              <p>туннель и ключ управления будут отозваны на сервере, а место в подписке освободится</p>
-              {ask === 'revoke' ? (
+              <p>можно очистить настройки vpn на роутере и отвязать его, либо только убрать из списка</p>
+              {ask === 'revoke_mode' ? (
                 <div className="confirm">
-                  <p>отключить «{activeRouter.name}» от учётной записи?</p>
+                  <p>выбери способ удаления «{activeRouter.name}»:</p>
+                  {activeRouter.online === false && (
+                    <p className="note">роутер сейчас не на связи: при недоступности он просто отвяжется из списка</p>
+                  )}
                   <div className="actions">
-                    <button onClick={() => setAsk(null)}>отмена</button>
+                    <button type="button" className="danger" onClick={() => setAsk('revoke_u')}>
+                      удалить vpn с роутера и отвязать
+                    </button>
+                    <button type="button" onClick={() => setAsk('revoke_k')}>
+                      только отвязать из списка
+                    </button>
+                    <button type="button" onClick={() => setAsk(null)}>
+                      отмена
+                    </button>
+                  </div>
+                </div>
+              ) : ask === 'revoke_u' || ask === 'revoke_k' ? (
+                <div className="confirm">
+                  <p>
+                    {ask === 'revoke_u'
+                      ? `удалить vpn с роутера «${activeRouter.name}» и отвязать от кабинета?`
+                      : `отвязать «${activeRouter.name}» от кабинета без очистки устройства?`}
+                  </p>
+                  <div className="actions">
+                    <button type="button" onClick={() => setAsk(null)}>
+                      отмена
+                    </button>
                     <button
+                      type="button"
                       className="danger"
                       disabled={!!busy}
-                      onClick={() => run('revoke', { router_id: activeRouter.id })}
+                      onClick={() => run('revoke', { router_id: activeRouter.id, uninstall: ask === 'revoke_u' })}
                     >
-                      да, отключить
+                      подтвердить удаление
                     </button>
                   </div>
                 </div>
               ) : (
                 <div className="actions">
-                  <button type="button" className="danger" onClick={() => setAsk('revoke')}>
+                  <button type="button" className="danger" onClick={() => setAsk('revoke_mode')}>
                     <FiTrash2 />
-                    отключить роутер
+                    удалить роутер
                   </button>
                 </div>
               )}

@@ -114,12 +114,20 @@ it('supports empty cabinet enrollment, multi-router rename, and revoke', async (
     active_router_id: 15,
   });
   reply({
-    routers: [{ id: 15, name: 'Квартира 1', firmware: 'openwrt', vpn: true, online: true, self_enrolled: true }],
+    routers: [{ id: 15, name: 'Квартира 1', firmware: 'openwrt', vpn: true, online: true, self_enrolled: false }],
     limit: 2,
     can_add: true,
     active_router_id: 15,
   });
-  reply({ routers: [], limit: 2, can_add: true, active_router_id: null });
+  reply({
+    routers: [],
+    limit: 2,
+    can_add: true,
+    active_router_id: null,
+    uninstalled: false,
+    warning: 'роутер не ответил, отвязан только из панели',
+    manual_cmd: 'wget -qO /tmp/mf.sh https://megafort.org/r && sh /tmp/mf.sh uninstall --restore',
+  });
 
   render(<Page />);
   fireEvent.click(await screen.findByText('подключить роутер'));
@@ -137,8 +145,11 @@ it('supports empty cabinet enrollment, multi-router rename, and revoke', async (
   await screen.findByText('Квартира 1');
   expect(JSON.parse(request.mock.calls[3][1].body)).toEqual({ router_id: 15, display_name: 'Квартира 1' });
 
-  const revokeBtn = screen.getAllByRole('button', { name: 'отключить роутер' })[0];
+  const revokeBtn = screen.getAllByRole('button', { name: 'удалить роутер' })[0];
   fireEvent.click(revokeBtn);
-  fireEvent.click(screen.getByText('да, отключить'));
+  fireEvent.click(screen.getByText('удалить vpn с роутера и отвязать'));
+  fireEvent.click(screen.getByText('подтвердить удаление'));
   await screen.findByText('подключить роутер');
+  expect(JSON.parse(request.mock.calls[4][1].body)).toEqual({ router_id: 15, uninstall: true });
+  expect(screen.getByText(/wget -qO \/tmp\/mf\.sh/)).toBeTruthy();
 });
