@@ -33,7 +33,7 @@ const configs: SubscriptionConfig[] = [
 afterEach(cleanup);
 
 describe('SubscriptionConfigs', () => {
-  it('быстрый выбор отмечает конфиги под Белый список, не трогая уже отмеченные', () => {
+  it('быстрый выбор отмечает конфиги для сети с ограничениями, не трогая уже отмеченные', () => {
     const onSelectMany = vi.fn();
     render(
       <SubscriptionConfigs
@@ -45,7 +45,7 @@ describe('SubscriptionConfigs', () => {
         onClear={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Под Белый список \(1\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /для сети с ограничениями \(1\)/ }));
     expect(onSelectMany).toHaveBeenCalledWith([0]);
   });
 

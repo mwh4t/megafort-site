@@ -1,3 +1,4 @@
+import { joinCurrency } from '@/utils/currencyUnits';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useCurrency } from '../../hooks/useCurrency';
@@ -27,7 +28,7 @@ export default function StatsGrid({
       <Link to="/balance" className="block h-full" data-onboarding="balance">
         <StatCard
           label={t('dashboard.stats.balance')}
-          value={`${formatAmount(balanceRubles)}\u00A0${currencySymbol}`}
+          value={joinCurrency(formatAmount(balanceRubles), currencySymbol)}
           icon={<CardIcon className="h-5 w-5" />}
           tone="accent"
           trailing={chevron}
@@ -37,7 +38,7 @@ export default function StatsGrid({
         <StatCard
           label={t('dashboard.stats.referrals')}
           value={`${referralCount}`}
-          subValue={`+${formatAmount(earningsRubles)}\u00A0${currencySymbol}`}
+          subValue={`+${joinCurrency(formatAmount(earningsRubles), currencySymbol)}`}
           icon={<UsersIcon className="h-5 w-5" />}
           tone="neutral"
           loading={refLoading}

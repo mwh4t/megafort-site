@@ -85,7 +85,7 @@ describe('FleetList', () => {
     const partial = screen.getByRole('checkbox', { name: /Russia \| LTE \| БС/ });
     expect(within(partial).getAllByText(/у 7 из 15/).length).toBeGreaterThan(0);
     expect(within(partial).queryByText('Работает не у всех')).toBeNull();
-    expect(within(partial).getByTitle('под Белый список').textContent).toBe('БС');
+    expect(within(partial).getByTitle('для сети с ограничениями').textContent).toBe('БС');
     const down = screen.getByRole('checkbox', { name: /Server 1/ });
     expect(within(down).getAllByText(/у 0 из 15/).length).toBeGreaterThan(0);
     const unchecked = screen.getByRole('checkbox', { name: /Server 5/ });

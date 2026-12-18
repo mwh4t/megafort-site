@@ -41,8 +41,12 @@ export default defineConfig(({ mode }) => {
   const appName = env.VITE_APP_NAME || 'Megafort VPN';
   const appLogo = env.VITE_APP_LOGO || 'M';
   const review = mode === 'megafort-review';
+  const moderation = mode === 'megafort-moderation';
   return {
-    plugins: [react(), !review && brandingHtml({ name: appName, apiUrl: env.VITE_API_URL ?? '' })],
+    plugins: [
+      react(),
+      !review && !moderation && brandingHtml({ name: appName, apiUrl: env.VITE_API_URL ?? '' }),
+    ],
     define: {
       __APP_VERSION__: JSON.stringify(packageJson.version),
       'import.meta.env.VITE_APP_NAME': JSON.stringify(appName),
@@ -55,7 +59,7 @@ export default defineConfig(({ mode }) => {
     },
     // Base path - use '/' for standalone Docker deployment
     // Change to '/cabinet/' if serving from a sub-path
-    base: review ? '/review/' : '/',
+    base: moderation ? '/cabinet/' : review ? '/review/' : '/',
     server: {
       port: 5173,
       host: true,
@@ -76,11 +80,11 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      outDir: review ? 'dist-review' : 'dist',
+      outDir: moderation ? 'dist-moderation' : review ? 'dist-review' : 'dist',
       sourcemap: false,
       chunkSizeWarningLimit: 550,
       rolldownOptions: {
-        input: review ? 'review.html' : undefined,
+        input: moderation ? 'moderation.html' : review ? 'review.html' : undefined,
         // Barrel-файлы src/**/index.ts(x) — чистые реэкспорты без побочных эффектов.
         // Без этой пометки Rolldown считает их побочными, и неиспользуемый
         // реэкспорт тянет модуль в стартовый чанк: StatCard из '@/components/stats'

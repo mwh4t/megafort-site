@@ -1,0 +1,231 @@
+import type { LandingConfig, LandingTariffPeriod } from '../api/landings';
+import type { PaymentMethod, RenewalOption, Subscription, Transaction, User } from '../types';
+
+const at = new Date();
+const until = new Date(at.getTime() + 26 * 86400_000);
+const balance = { balance_kopeks: 20000, balance_rubles: 200 };
+const standard = { id: 1, name: 'стандарт', trafficGb: 400, deviceLimit: 5 };
+const user: User = {
+  id: 1,
+  telegram_id: null,
+  username: null,
+  first_name: 'тестовый аккаунт',
+  last_name: null,
+  email: null,
+  email_verified: false,
+  ...balance,
+  referral_code: null,
+  language: 'ru',
+  created_at: at.toISOString(),
+  auth_type: 'telegram',
+};
+const subscription: Subscription = {
+  id: 1,
+  status: 'active',
+  is_trial: false,
+  start_date: at.toISOString(),
+  end_date: until.toISOString(),
+  days_left: 26,
+  hours_left: 0,
+  minutes_left: 0,
+  time_left_display: '26 дней',
+  traffic_limit_gb: standard.trafficGb,
+  traffic_used_gb: 6.1,
+  traffic_used_percent: 1.525,
+  device_limit: standard.deviceLimit,
+  connected_squads: [],
+  servers: [],
+  autopay_enabled: false,
+  autopay_days_before: 3,
+  subscription_url: null,
+  hide_subscription_link: true,
+  is_active: true,
+  is_expired: false,
+  is_limited: false,
+  tariff_id: standard.id,
+  tariff_name: standard.name,
+};
+const transaction: Transaction = {
+  id: 1,
+  type: 'deposit',
+  amount_kopeks: balance.balance_kopeks,
+  amount_rubles: balance.balance_rubles,
+  description: 'пример пополнения через СБП',
+  payment_method: 'platega',
+  is_completed: true,
+  created_at: at.toISOString(),
+  completed_at: at.toISOString(),
+};
+const transactions = [transaction];
+const renewalOptions: RenewalOption[] = [
+  [30, 120],
+  [90, 330],
+  [180, 620],
+  [365, 1200],
+].map(([days, price]) => ({
+  period_days: days,
+  price_kopeks: price * 100,
+  price_rubles: price,
+  discount_percent: 0,
+  original_price_kopeks: null,
+}));
+const guestPeriods = (prices: number[]): LandingTariffPeriod[] =>
+  renewalOptions.map(({ period_days: days }, index) => ({
+    days,
+    label: `${days} дней`,
+    price_kopeks: prices[index] * 100,
+    price_label: `${prices[index]}₽`,
+    original_price_kopeks: null,
+    original_price_label: null,
+    discount_percent: null,
+  }));
+const guestCheckout: LandingConfig = {
+  slug: 'megafort',
+  title: 'оформление подписки',
+  subtitle: 'выбери тариф, срок и укажи почту для доступа',
+  features: [],
+  footer_text: null,
+  tariffs: [
+    {
+      id: standard.id,
+      name: standard.name,
+      description: 'телефон, компьютер и домашний роутер · зарубежный трафик и маршрутизация',
+      traffic_limit_gb: standard.trafficGb,
+      device_limit: standard.deviceLimit,
+      tier_level: 1,
+      periods: guestPeriods([120, 330, 620, 1200]),
+    },
+    {
+      id: 8,
+      name: 'мобильный',
+      description: 'для мобильной сети · 80 гб в месяц · телефон и компьютер',
+      traffic_limit_gb: 80,
+      device_limit: standard.deviceLimit,
+      tier_level: 2,
+      periods: guestPeriods([160, 440, 840, 1600]),
+    },
+    {
+      id: 5,
+      name: 'стандарт + мобильный',
+      description: 'телефон, компьютер, домашний роутер и мобильная сеть',
+      traffic_limit_gb: standard.trafficGb,
+      device_limit: standard.deviceLimit,
+      tier_level: 2,
+      periods: guestPeriods([220, 600, 1140, 2200]),
+    },
+  ],
+  payment_methods: [
+    {
+      method_id: 'platega',
+      display_name: 'СБП',
+      description: 'пример оплаты через Платегу',
+      icon_url: null,
+      sort_order: 1,
+      min_amount_kopeks: null,
+      max_amount_kopeks: null,
+      currency: 'RUB',
+      sub_options: [{ id: '2', name: 'СБП' }],
+    },
+  ],
+  gift_enabled: false,
+  custom_css: null,
+  meta_title: 'демо покупки · Megafort VPN',
+  meta_description: null,
+  discount: null,
+  background_config: null,
+  analytics_view_enabled: false,
+  analytics_view_goal: '',
+  analytics_click_enabled: false,
+  analytics_click_goal: '',
+  sticky_pay_button: false,
+};
+const methods: PaymentMethod[] = [
+  {
+    id: 'platega',
+    name: 'СБП',
+    description: 'пример оплаты через Платегу',
+    min_amount_kopeks: 20000,
+    max_amount_kopeks: 200000,
+    is_available: true,
+    quick_amounts: [20000, 50000, 100000, 200000],
+    options: [{ id: '2', name: 'СБП' }],
+    open_url_direct: true,
+  },
+];
+const mobileTrafficState = {
+  available: true,
+  kind: 'combo' as const,
+  used_gb: 2.1,
+  base_gb: 40,
+  purchased_gb: 0,
+  limit_gb: 40,
+  trimmed: false,
+  packages: [
+    { gb: 20, price_kopeks: 7000 },
+    { gb: 40, price_kopeks: 12000 },
+    { gb: 80, price_kopeks: 22000 },
+  ],
+};
+
+const responses: Readonly<Record<string, unknown>> = {
+  '/cabinet/auth/me': user,
+  '/cabinet/auth/me/avatar': { photo_url: null },
+  '/cabinet/auth/me/is-admin': { is_admin: false },
+  '/cabinet/branding': {
+    name: 'Megafort VPN',
+    logo_letter: 'M',
+    logo_url: null,
+    has_custom_logo: false,
+  },
+  '/cabinet/branding/lite-mode': { enabled: true },
+  '/cabinet/branding/animation': { enabled: false },
+  '/cabinet/branding/gift-enabled': { enabled: false },
+  '/cabinet/branding/themes': { dark: true, light: true },
+  '/cabinet/branding/colors': {
+    accent: '#ffffff',
+    darkBackground: '#080808',
+    darkSurface: '#0f0f0f',
+    darkText: '#fafafa',
+    darkTextSecondary: '#a3a3a3',
+    lightBackground: '#ffffff',
+    lightSurface: '#f5f5f5',
+    lightText: '#0a0a0a',
+    lightTextSecondary: '#525252',
+    success: '#22c55e',
+    warning: '#f59e0b',
+    error: '#ef4444',
+  },
+  '/cabinet/balance/payment-methods': methods,
+  '/cabinet/subscription/renewal-options': renewalOptions,
+  '/cabinet/subscription/platega-recurrent': { status: 'none' },
+  '/cabinet/subscription/lava-recurrent': { status: 'none' },
+  '/cabinet/subscription/cashera-recurrent': { status: 'none' },
+  '/cabinet/subscription/cispay-recurrent': { status: 'none' },
+  '/cabinet/subscription/payhot-recurrent': { status: 'none', enabled: false },
+  '/cabinet/subscription/devices': {
+    total: 2,
+    device_limit: standard.deviceLimit,
+    devices: [
+      { hwid: 'sample-ios', platform: 'iOS', device_model: 'iPhone', created_at: at.toISOString() },
+      {
+        hwid: 'sample-desktop',
+        platform: 'macOS',
+        device_model: 'Mac',
+        created_at: at.toISOString(),
+      },
+    ],
+  },
+};
+
+export {
+  balance,
+  guestCheckout,
+  mobileTrafficState,
+  renewalOptions,
+  responses,
+  standard,
+  subscription,
+  transaction,
+  transactions,
+  user,
+};

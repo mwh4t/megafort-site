@@ -1,3 +1,4 @@
+import { joinCurrency } from '@/utils/currencyUnits';
 import { tariffTrafficLabel } from '../../../utils/tariffTrafficLabel';
 import { useTranslation } from 'react-i18next';
 import { BestValueBadge, bestValueFrame } from '../BestValueBadge';
@@ -66,7 +67,7 @@ export function TariffPickerGrid({
   const formatPrice = (kopeks: number) =>
     kopeks === 0
       ? t('subscription.free', 'Бесплатно')
-      : `${formatAmount(kopeks / 100)}\u00A0${currencySymbol}`;
+      : joinCurrency(formatAmount(kopeks / 100), currencySymbol);
 
   return (
     <>

@@ -30,7 +30,7 @@ describe('FleetToolbar', () => {
       'Все 100',
       'Проблемы 12',
       'Давно не проверяли 12',
-      'Под Белый список 40',
+      'для сети с ограничениями 40',
       'Обычные 60',
     ]) {
       expect(screen.getByRole('button', { name: label })).toBeTruthy();

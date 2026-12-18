@@ -1,3 +1,4 @@
+import { joinCurrency } from '@/utils/currencyUnits';
 import { PayHotPurchaseButton } from './PayHotPurchaseButton';
 import { CisPayPurchaseButton } from './CisPayPurchaseButton';
 import { tariffTrafficLabel } from '../../../utils/tariffTrafficLabel';
@@ -106,7 +107,7 @@ export function TariffPurchaseForm({
   const formatPrice = (kopeks: number) =>
     kopeks === 0
       ? t('subscription.free', 'Бесплатно')
-      : `${formatAmount(kopeks / 100)}\u00A0${currencySymbol}`;
+      : joinCurrency(formatAmount(kopeks / 100), currencySymbol);
 
   // Form-internal state — seeded from the tariff prop. Resets via
   // `key={tariff.id}` on the parent's render.

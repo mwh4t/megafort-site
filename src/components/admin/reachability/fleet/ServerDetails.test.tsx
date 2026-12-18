@@ -113,7 +113,7 @@ describe('ServerDetails', () => {
     expect(screen.queryByRole('heading', { name: 'Russia | LTE | БС' })).toBeNull();
     expect(screen.queryByText('Работает не у всех')).toBeNull();
     expect(screen.getByText('bs.example:9443')).toBeTruthy();
-    expect(screen.getByText(/ловит у 1 из 3 симок с Белым списком/)).toBeTruthy();
+    expect(screen.getByText(/ловит у 1 из 3 симок с ограничениями/)).toBeTruthy();
     expect(screen.getByText('1 из 2')).toBeTruthy();
     expect(screen.getByText('не ловит в ПФО')).toBeTruthy();
     expect(screen.getByText('не ловит')).toBeTruthy();
