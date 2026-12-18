@@ -114,7 +114,7 @@ const guestCheckout: LandingConfig = {
     {
       id: standard.id,
       name: standard.name,
-      description: 'телефон, компьютер и домашний роутер · зарубежный трафик и роутинг',
+      description: 'телефон, компьютер и домашний роутер · зарубежный трафик и маршрутизация',
       traffic_limit_gb: standard.trafficGb,
       device_limit: standard.deviceLimit,
       tier_level: 1,
@@ -123,7 +123,7 @@ const guestCheckout: LandingConfig = {
     {
       id: 8,
       name: 'мобильный',
-      description: 'для мобильной сети (VSWL) · 80 гб в месяц · телефон и компьютер',
+      description: 'для мобильной сети · 80 гб в месяц · телефон и компьютер',
       traffic_limit_gb: 80,
       device_limit: standard.deviceLimit,
       tier_level: 2,
@@ -132,7 +132,7 @@ const guestCheckout: LandingConfig = {
     {
       id: 5,
       name: 'стандарт + мобильный',
-      description: 'телефон, компьютер, домашний роутер и мобильная сеть (VSWL)',
+      description: 'телефон, компьютер, домашний роутер и мобильная сеть',
       traffic_limit_gb: standard.trafficGb,
       device_limit: standard.deviceLimit,
       tier_level: 2,
