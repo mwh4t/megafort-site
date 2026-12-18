@@ -191,7 +191,7 @@ const responses: Readonly<Record<string, unknown>> = {
     lightSurface: '#f5f5f5',
     lightText: '#0a0a0a',
     lightTextSecondary: '#525252',
-    success: '#22c55e',
+    success: '#a3a9b8',
     warning: '#f59e0b',
     error: '#ef4444',
   },

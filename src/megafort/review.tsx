@@ -1,38 +1,18 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
-import type { ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { Link, Navigate, Route, Routes, useSearchParams } from 'react-router';
-import { AppWithNavigator } from '../AppWithNavigator';
-import { apiClient } from '../api/client';
-import Layout from '../components/layout/Layout';
-import i18n, { i18nReady } from '../i18n';
-import Balance from '../pages/Balance';
-import DashboardLite from '../pages/DashboardLite';
-import QuickPurchase from '../pages/QuickPurchase';
-import RenewSubscription from '../pages/RenewSubscription';
-import SubscriptionScreen from '../pages/SubscriptionScreen';
-import TopUpAmount from '../pages/TopUpAmount';
-import TopUpMethodSelect from '../pages/TopUpMethodSelect';
-import { useAuthStore } from '../store/auth';
-import type { TariffsPurchaseOptions } from '../types';
+import axios, { AxiosError } from 'axios';
+import { mountCabinet } from './cabinet/Cabinet';
 import {
   balance,
   guestCheckout,
   mobileTrafficState,
   renewalOptions,
   responses,
-  standard,
   subscription,
   transaction,
   transactions,
-  user,
 } from './reviewData';
-import '../styles/globals.css';
 
-// All review requests end here, including writes and unknown routes.
-apiClient.interceptors.request.clear();
-apiClient.interceptors.response.clear();
+// A private adapter only. No cookies or requests to the live cabinet.
+const apiClient = axios.create();
 apiClient.defaults.adapter = async (config) => {
   const url = config.url ?? '';
   const method = config.method?.toLowerCase();
@@ -64,38 +44,6 @@ apiClient.defaults.adapter = async (config) => {
         per_page: 20,
         pages: 1,
       };
-    } else if (url === '/cabinet/subscription/purchase-options') {
-      data = {
-        sales_mode: 'tariffs',
-        tariffs: [
-          {
-            id: standard.id,
-            name: standard.name,
-            description: null,
-            tier_level: 1,
-            traffic_limit_gb: standard.trafficGb,
-            traffic_limit_label: `${standard.trafficGb} гб`,
-            is_unlimited_traffic: false,
-            device_limit: standard.deviceLimit,
-            extra_devices_count: 0,
-            servers_count: 0,
-            servers: [],
-            periods: [],
-            is_current: true,
-            is_available: true,
-          },
-        ],
-        current_tariff_id: standard.id,
-        has_subscription: true,
-        subscription_status: subscription.status,
-        balance_kopeks: balance.balance_kopeks,
-        balance_label: `${balance.balance_rubles}₽`,
-        platega_recurrent_enabled: false,
-        lava_recurrent_enabled: false,
-        cashera_recurrent_enabled: false,
-        cispay_recurrent_enabled: false,
-        payhot_recurrent_enabled: false,
-      } satisfies TariffsPurchaseOptions;
     }
   }
   if (method === 'post' && url === '/cabinet/balance/topup') {
@@ -148,6 +96,15 @@ apiClient.defaults.adapter = async (config) => {
     if (pkg && pkg.price_kopeks <= balance.balance_kopeks) {
       balance.balance_kopeks -= pkg.price_kopeks;
       balance.balance_rubles = balance.balance_kopeks / 100;
+      transactions.unshift({
+        ...transaction,
+        id: transactions.length + 1,
+        type: 'traffic',
+        payment_method: null,
+        description: 'мобильный трафик',
+        amount_kopeks: -pkg.price_kopeks,
+        amount_rubles: -pkg.price_kopeks / 100,
+      });
       mobileTrafficState.purchased_gb += pkg.gb;
       mobileTrafficState.limit_gb += pkg.gb;
       data = {
@@ -209,206 +166,4 @@ apiClient.defaults.adapter = async (config) => {
   return { data, status: 200, statusText: 'OK', headers: {}, config };
 };
 
-function ReviewNotice() {
-  return (
-    <aside className="mb-5 rounded-xl border border-primary-500/30 bg-primary-500/10 px-4 py-3 text-sm">
-      демо Megafort · тестовые данные и пример оплаты
-      <a href="/" className="ml-3 underline">
-        на сайт
-      </a>
-    </aside>
-  );
-}
-
-function ReviewPage({ children }: { children: ReactNode }) {
-  return (
-    <Layout>
-      <ReviewNotice />
-      {children}
-    </Layout>
-  );
-}
-
-function PaymentExample() {
-  const [query] = useSearchParams();
-  const amount = Number(query.get('amount'));
-  const isCheckout = query.get('source') === 'checkout';
-  const mode = query.get('mode') === 'balance_autopay' ? 'balance_autopay' : 'one_time';
-  const valid = isCheckout
-    ? guestCheckout.tariffs.some((tariff) =>
-        tariff.periods.some((period) => period.price_kopeks === amount * 100),
-      )
-    : Number.isFinite(amount) && amount >= 200 && amount <= 2000;
-  return (
-    <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-dark-700 p-6">
-      <h1 className="text-2xl font-semibold">пример оплаты через СБП</h1>
-      {valid && (
-        <p className="text-lg">{`сумма · ${new Intl.NumberFormat('ru').format(amount)}₽`}</p>
-      )}
-      {isCheckout && (
-        <p>
-          {mode === 'balance_autopay'
-            ? 'режим · разовый платёж + автопродление только с внутреннего баланса'
-            : 'режим · разовый платёж без автосписаний с карты и СБП'}
-        </p>
-      )}
-      <p>деньги в демо не списываются</p>
-      {isCheckout && <p>в рабочей версии после оплаты доступ придёт на почту</p>}
-      <Link to={isCheckout ? '/buy/megafort' : '/balance'} className="text-primary-400 underline">
-        {isCheckout ? 'к выбору тарифа' : 'к балансу'}
-      </Link>
-    </section>
-  );
-}
-
-function ReviewDetails({ section }: { section: 'support' | 'connection' | 'other' }) {
-  const content = {
-    support: ['помощь', 'по подключению и оплате можно написать через раздел «помощь» в боте'],
-    connection: [
-      'подключение',
-      'в рабочей подписке здесь выбирают приложение и получают ссылку для подключения',
-    ],
-    other: [
-      'раздел недоступен в демо',
-      'можно посмотреть подписку, продление, баланс и пример оплаты',
-    ],
-  }[section];
-  return (
-    <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-dark-700 p-6">
-      <h1 className="text-2xl font-semibold">{content[0]}</h1>
-      <p>{content[1]}</p>
-      {section === 'support' && (
-        <a href="https://t.me/megafort_vpn_bot" className="block text-primary-400 underline">
-          открыть бота
-        </a>
-      )}
-      <Link to="/" className="text-primary-400 underline">
-        к главной
-      </Link>
-    </section>
-  );
-}
-
-function ReviewRoutes() {
-  return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <ReviewPage>
-            <DashboardLite />
-          </ReviewPage>
-        }
-      />
-      <Route path="/subscriptions" element={<Navigate to="/subscriptions/1" replace />} />
-      <Route
-        path="/subscriptions/:subscriptionId"
-        element={
-          <ReviewPage>
-            <SubscriptionScreen />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="/subscriptions/:subscriptionId/renew"
-        element={
-          <ReviewPage>
-            <RenewSubscription />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="/balance"
-        element={
-          <ReviewPage>
-            <Balance />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="/buy/:slug"
-        element={
-          <>
-            <div className="mx-auto max-w-5xl px-4 pt-4">
-              <ReviewNotice />
-              <p className="text-sm text-dark-300">для проверки используй почту demo@example.org</p>
-            </div>
-            <QuickPurchase />
-          </>
-        }
-      />
-      <Route
-        path="/balance/top-up"
-        element={
-          <ReviewPage>
-            <TopUpMethodSelect />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="/balance/top-up/:methodId"
-        element={
-          <ReviewPage>
-            <TopUpAmount />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="/payment-example"
-        element={
-          <ReviewPage>
-            <PaymentExample />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="/connection"
-        element={
-          <ReviewPage>
-            <ReviewDetails section="connection" />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="/support"
-        element={
-          <ReviewPage>
-            <ReviewDetails section="support" />
-          </ReviewPage>
-        }
-      />
-      <Route
-        path="*"
-        element={
-          <ReviewPage>
-            <ReviewDetails section="other" />
-          </ReviewPage>
-        }
-      />
-    </Routes>
-  );
-}
-
-const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-});
-useAuthStore.persist.setOptions({ name: 'megafort-review-auth' });
-useAuthStore.setState({
-  user,
-  isAuthenticated: true,
-  isLoading: false,
-  isAdmin: false,
-  accessToken: null,
-  refreshToken: null,
-});
-void i18nReady
-  .then(() => i18n.changeLanguage('ru'))
-  .then(() => {
-    createRoot(document.getElementById('root')!).render(
-      <QueryClientProvider client={client}>
-        <AppWithNavigator basename="/review">
-          <ReviewRoutes />
-        </AppWithNavigator>
-      </QueryClientProvider>,
-    );
-  });
+mountCabinet(apiClient, 'review');

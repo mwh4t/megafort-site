@@ -18,13 +18,14 @@
   },
   "common": {
     "balance": "баланс",
+    "units": { "gb": "гб", "mb": "мб", "tb": "тб" },
     "processing": "обрабатываем"
   },
   "auth": {
     "login": "вход",
     "register": "регистрация",
     "password": "пароль",
-    "forgotPassword": "забыли пароль?",
+    "forgotPassword": "забыл пароль?",
     "resetPassword": "сбросить пароль",
     "loginWithTelegram": "войти через Telegram",
     "loginWithEmail": "войти по почте",
@@ -42,8 +43,8 @@
       "expired": "подписка закончилась {{date}}",
       "limited": "трафик закончился",
       "paused": "подписка на паузе",
-      "legacy": "выберите тариф",
-      "many": "ваши подписки:"
+      "legacy": "выбери тариф",
+      "many": "подписки:"
     },
     "action": {
       "connect": "подключиться",
@@ -79,7 +80,7 @@
     },
     "error": {
       "load": "не удалось загрузить данные",
-      "hint": "проверьте интернет и попробуйте ещё раз",
+      "hint": "проверь интернет и попробуй ещё раз",
       "retry": "повторить"
     },
     "subscription": { "untitled": "подписка" }
@@ -88,11 +89,11 @@
     "title": "баланс",
     "currentBalance": "доступно",
     "topUp": "пополнить",
-    "topUpBalance": "пополнение баланса:",
-    "enterAmount": "введите сумму",
+    "topUpBalance": "пополнить баланс",
+    "enterAmount": "введи сумму",
     "backToBalance": "назад к балансу",
     "paymentMethod": "способ оплаты:",
-    "selectPaymentMethod": "выберите способ оплаты:",
+    "selectPaymentMethod": "выбери способ оплаты:",
     "paymentRange": "{{min}} - {{max}}",
     "transactionHistory": "история операций:",
     "noTransactions": "операций пока нет",
@@ -101,11 +102,11 @@
     "subscriptionPayment": "оплата подписки",
     "referralReward": "бонус за приглашение",
     "refund": "возврат",
-    "errors": { "amountRange": "введите сумму от {{min}} до {{max}}" },
+    "errors": { "amountRange": "введи сумму от {{min}} до {{max}}" },
     "paymentMethods": { "platega": { "description": "оплата через Platega" } },
     "promocode": {
       "title": "промокод:",
-      "placeholder": "введите промокод",
+      "placeholder": "введи промокод",
       "activate": "активировать",
       "activating": "активируем",
       "success": "промокод активирован",
@@ -118,9 +119,9 @@
       "success": "баланс пополнен",
       "successDesc": "деньги уже на балансе",
       "failed": "оплата не прошла",
-      "failedDesc": "попробуйте ещё раз или выберите другой способ",
+      "failedDesc": "попробуй ещё раз или выбери другой способ",
       "timeout": "подтверждение задерживается",
-      "timeoutDesc": "проверьте статус оплаты ещё раз",
+      "timeoutDesc": "проверь статус оплаты",
       "goToBalance": "к балансу",
       "tryAgain": "попробовать ещё раз"
     }
@@ -128,7 +129,7 @@
   "subscription": {
     "title": "подписка",
     "currentPlan": "тариф",
-    "chooseTariff": "выберите тариф:",
+    "chooseTariff": "выбери тариф:",
     "extend": "продлить подписку",
     "free": "бесплатно",
     "insufficientBalanceAmount": "не хватает {{missing}} на балансе",
@@ -150,26 +151,26 @@
   },
   "support": {
     "title": "помощь",
-    "newTicket": "создать тикет",
-    "yourTickets": "мои тикеты:",
-    "noTickets": "тикетов пока нет",
-    "createTicket": "создать тикет",
+    "newTicket": "написать в поддержку",
+    "yourTickets": "обращения:",
+    "noTickets": "обращений пока нет",
+    "createTicket": "написать в поддержку",
     "subject": "тема",
-    "subjectPlaceholder": "кратко опишите проблему",
+    "subjectPlaceholder": "кратко опиши проблему",
     "message": "сообщение",
-    "messagePlaceholder": "расскажите, что случилось",
+    "messagePlaceholder": "расскажи, что случилось",
     "send": "отправить",
     "reply": "ответить",
     "sendReply": "отправить ответ",
-    "selectTicket": "выберите тикет или создайте новый"
+    "selectTicket": "выбери обращение или создай новое"
   },
   "landing": {
     "contactLabel": "почта или @username в Telegram",
     "yourContact": "почта или @username",
     "contactPlaceholder": "почта или @username",
-    "contactHint": "введите почту или @username в Telegram",
-    "chooseTariff": "выберите тариф:",
-    "choosePeriod": "выберите срок:",
+    "contactHint": "введи почту или @username в Telegram",
+    "chooseTariff": "выбери тариф:",
+    "choosePeriod": "выбери срок:",
     "paymentMethod": "способ оплаты:",
     "processing": "обрабатываем",
     "payButton": "оплатить {{price}}",
@@ -182,11 +183,11 @@
     "oneTimeLabel": "разовый платёж",
     "oneTimeDesc": "оплата за выбранный срок, без автосписаний с карты и СБП",
     "balanceAutopayLabel": "разовый платёж + автопродление с баланса",
-    "balanceAutopayDesc": "списание только с внутреннего баланса при наличии средств, без списаний с карты и СБП",
+    "balanceAutopayDesc": "продление только с баланса, если хватит денег. с карты и через СБП повторно не спишем",
     "consentOneTime": "подтверждаю разовый платёж без автосписаний и принимаю условия",
     "consentBalanceAutopay": "подключаю автопродление только с внутреннего баланса и принимаю условия",
     "offerLink": "публичной оферты",
-    "consentRequired": "подтвердите согласие с условиями перед оплатой"
+    "consentRequired": "подтверди согласие с условиями перед оплатой"
   },
   "footer": {
     "offer": "публичная оферта",
@@ -208,13 +209,18 @@
     "name": "имя",
     "registeredAt": "дата регистрации",
     "emailAuth": "вход по почте:",
-    "linkEmail": "привязать почту"
+    "linkEmail": "привязать почту",
+    "email": "почта",
+    "verified": "подтверждена",
+    "changeEmail": { "button": "сменить почту" },
+    "accounts": { "title": "связанные аккаунты", "subtitle": "способы входа" },
+    "canLoginWithEmail": "вход по почте и паролю"
   },
   "gift": {
     "title": "подарить подписку",
-    "subtitle": "отправьте подписку другу",
-    "choosePeriod": "выберите срок:",
-    "chooseTariff": "выберите тариф:",
+    "subtitle": "отправь подписку другу",
+    "choosePeriod": "выбери срок:",
+    "chooseTariff": "выбери тариф:",
     "recipient": "получатель",
     "giftMessage": "поздравление",
     "paymentMode": "способ оплаты:",
