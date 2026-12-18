@@ -50,6 +50,10 @@ it('registers through a one-use invitation, keeps phone sales closed and logs ou
   });
   fireEvent.click(screen.getByText('VPN на телефоне'));
   expect(screen.getByText(/оплата на сайте/)).toBeTruthy();
+  expect(screen.getByText(/INCY или v2RayTun/)).toBeTruthy();
+  fireEvent.click(screen.getByText('частые вопросы'));
+  expect(screen.getByText(/UDP 27000-27100/)).toBeTruthy();
+  expect(document.body.textContent).not.toContain('—');
   expect(screen.queryByRole('button', { name: /оплатить|купить/ })).toBeNull();
   fireEvent.click(screen.getByText('выйти'));
   await screen.findByText('первое подключение');
