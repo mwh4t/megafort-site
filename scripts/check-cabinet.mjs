@@ -230,9 +230,21 @@ async function run(width, theme, area) {
     await page.locator('main .result').waitFor();
     await scan('deposit');
     await go('/connection');
-    for (const button of await page.locator('.choices button').all()) {
+    for (const system of ['iOS', 'Android', 'macOS', 'Windows']) {
+      const button = page.getByRole('button', { name: system, exact: true });
       await button.click();
-      await scan(await button.innerText());
+      assert.equal(await button.getAttribute('aria-pressed'), 'true');
+      const destinations = new Set();
+      for (const name of ['Happ', 'INCY', 'v2RayTun']) {
+        const link = page.getByRole('link', { name: new RegExp(`^${name}\\b`) });
+        assert.equal(await link.count(), 1, `${id} ${system} ${name}`);
+        assert(await link.isVisible());
+        const url = new URL(await link.getAttribute('href'));
+        assert.equal(url.protocol, 'https:');
+        destinations.add(url.href);
+      }
+      assert.equal(destinations.size, 3, `${id} ${system} install links`);
+      await scan(system);
     }
     await go('/subscription/purchase');
     await page.waitForURL('**/buy/megafort');
