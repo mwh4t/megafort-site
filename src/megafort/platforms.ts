@@ -7,6 +7,7 @@ interface AppLink {
   storeUrl: string;
   altLabel?: string;
   altUrl?: string;
+  downloads?: { label: string; url: string }[];
 }
 
 interface PlatformGuide {
@@ -45,7 +46,7 @@ export const PLATFORMS: PlatformGuide[] = [
       },
     ],
     ruStoreWarning:
-      'Happ и INCY скрыты в российском App Store, а в поиске бывают фейковые клоны · ставь только по прямым ссылкам выше',
+      'если v2RayTun уже установлен, добавь подписку в нём · для новой установки выбери Happ или INCY',
   },
   {
     id: 'android',
@@ -54,10 +55,10 @@ export const PLATFORMS: PlatformGuide[] = [
       {
         name: 'Happ',
         note: 'основной вариант',
-        storeLabel: 'Google Play',
-        storeUrl: 'https://play.google.com/store/apps/details?id=com.happproxy',
-        altLabel: 'happ.su',
-        altUrl: 'https://happ.su/',
+        storeLabel: 'скачать APK',
+        storeUrl: 'https://github.com/Happ-proxy/happ-android/releases/latest/download/Happ.apk',
+        altLabel: 'сайт Happ',
+        altUrl: 'https://happ.info/',
       },
       {
         name: 'INCY',
@@ -76,7 +77,7 @@ export const PLATFORMS: PlatformGuide[] = [
         altUrl: 'https://v2raytun.com/',
       },
     ],
-    ruStoreWarning: 'в поиске попадаются клоны · ставь только по прямым ссылкам выше',
+    ruStoreWarning: 'скачивай приложения по ссылкам выше · в поиске бывают копии',
   },
   {
     id: 'windows',
@@ -106,16 +107,28 @@ export const PLATFORMS: PlatformGuide[] = [
         note: 'основной вариант',
         storeLabel: 'App Store',
         storeUrl: 'https://apps.apple.com/us/app/happ-proxy-utility/id6504287215',
-        altLabel: 'happ.su',
-        altUrl: 'https://happ.su/',
+        downloads: [
+          {
+            label: 'DMG',
+            url: 'https://github.com/Happ-proxy/happ-desktop/releases/latest/download/Happ.macOS.universal.dmg',
+          },
+        ],
       },
       {
         name: 'INCY',
         note: 'альтернатива',
         storeLabel: 'App Store',
         storeUrl: 'https://apps.apple.com/us/app/incy/id6756943388',
-        altLabel: 'incy.cc',
-        altUrl: 'https://incy.cc/',
+        downloads: [
+          {
+            label: 'DMG · Apple Silicon',
+            url: 'https://github.com/INCY-DEV/incy-platforms/releases/download/latest/incy-macos-arm64.dmg',
+          },
+          {
+            label: 'DMG · Intel',
+            url: 'https://github.com/INCY-DEV/incy-platforms/releases/download/latest/incy-macos-intel.dmg',
+          },
+        ],
       },
       {
         name: 'v2RayTun',
@@ -124,6 +137,7 @@ export const PLATFORMS: PlatformGuide[] = [
         storeUrl: 'https://v2raytun.com/',
       },
     ],
-    ruStoreWarning: 'Happ и INCY скрыты в российском App Store · используй прямые ссылки выше',
+    ruStoreWarning:
+      'для новой установки выбери Happ или INCY · если v2RayTun уже установлен, добавь подписку в нём',
   },
 ];

@@ -295,25 +295,36 @@ export function Connection() {
           </div>
           <div>
             {platform.apps.map((app) => (
-              <a
-                key={app.name}
-                className="row"
-                href={app.storeUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <FiGrid />
-                {app.name}
-                <small>{app.storeLabel}</small>
-                <FiArrowUpRight />
-              </a>
+              <div key={app.name}>
+                <a className="row" href={app.storeUrl} target="_blank" rel="noreferrer">
+                  <FiGrid />
+                  {app.name}
+                  <small>{app.storeLabel}</small>
+                  <FiArrowUpRight />
+                </a>
+                {(app.downloads || app.altUrl) && (
+                  <div className="client-links">
+                    {app.altUrl && (
+                      <a href={app.altUrl} rel="noreferrer" target="_blank">
+                        {app.altLabel}
+                      </a>
+                    )}
+                    {app.downloads?.map(({ label, url }) => (
+                      <a key={url} href={url} rel="noreferrer" target="_blank">
+                        {label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
           {platform.ruStoreWarning && <p className="fine">{platform.ruStoreWarning}</p>}
         </section>
         <section className="card">
           <h2>подключение</h2>
-          <p>установи приложение, затем открой свою подписку в боте и нажми «подключиться»</p>
+          <p>открой подписку в боте и нажми «подключиться»</p>
+          <p>выбери устройство и приложение, затем подтверди добавление подписки</p>
           <p>тестовая подписка не выдаёт доступ к VPN</p>
           <a href={bot} className="row">
             открыть бота

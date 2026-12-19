@@ -128,6 +128,17 @@ describe('Megafort cabinet RoutingPanel & ConnectGuidePanel', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Android' }));
     expect(container.textContent).toContain('Google Play');
+    expect(screen.getByRole('link', { name: 'скачать APK' }).getAttribute('href')).toMatch(
+      /Happ\.apk$/,
+    );
+    fireEvent.click(screen.getByRole('tab', { name: 'macOS' }));
+    expect(screen.getByRole('link', { name: 'DMG · Apple Silicon' }).getAttribute('href')).toMatch(
+      /arm64\.dmg$/,
+    );
+    expect(screen.getByRole('link', { name: 'DMG · Intel' }).getAttribute('href')).toMatch(
+      /intel\.dmg$/,
+    );
+    expect(container.textContent).toContain('если v2RayTun уже установлен');
 
     fireEvent.click(screen.getByRole('tab', { name: 'Windows' }));
     expect(container.textContent).toContain('happ.su');

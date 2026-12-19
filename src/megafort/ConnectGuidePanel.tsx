@@ -40,19 +40,6 @@ export function ConnectGuidePanel({ compact = false }: ConnectGuidePanelProps) {
             3 шага для запуска в Happ, INCY или v2RayTun
           </p>
         </div>
-        <a
-          href="https://happ.su/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-lg border px-2.5 py-1 text-xs transition-opacity hover:opacity-80"
-          style={{
-            borderColor: g.cardBorder,
-            color: g.textSecondary,
-            backgroundColor: g.innerBg,
-          }}
-        >
-          happ.su
-        </a>
       </div>
 
       <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="платформа">
@@ -84,7 +71,7 @@ export function ConnectGuidePanel({ compact = false }: ConnectGuidePanelProps) {
             <span className="font-semibold" style={{ color: g.text }}>
               1.
             </span>{' '}
-            установи одно из приложений по официальной ссылке:
+            выбери приложение для своего устройства
           </div>
           <ul className="space-y-1 pl-3">
             {active.apps.map((app) => (
@@ -102,6 +89,20 @@ export function ConnectGuidePanel({ compact = false }: ConnectGuidePanelProps) {
                 >
                   {app.storeLabel}
                 </a>
+                {app.downloads?.map(({ label, url }) => (
+                  <span key={url}>
+                    {' '}
+                    ·{' '}
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2"
+                    >
+                      {label}
+                    </a>
+                  </span>
+                ))}
                 {app.altUrl && app.altLabel ? (
                   <>
                     {' '}

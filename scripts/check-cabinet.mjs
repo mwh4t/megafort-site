@@ -244,6 +244,18 @@ async function run(width, theme, area) {
         destinations.add(url.href);
       }
       assert.equal(destinations.size, 3, `${id} ${system} install links`);
+      if (system === 'Android') {
+        assert([...destinations].some((url) => url.endsWith('/Happ.apk')));
+        assert(![...destinations].some((url) => url.includes('com.happproxy')));
+      }
+      if (system === 'macOS') {
+        for (const arch of ['arm64', 'intel']) {
+          assert(await page.locator(`a[href$="incy-macos-${arch}.dmg"]`).isVisible());
+        }
+      }
+      if (system === 'iOS' || system === 'macOS') {
+        assert(await page.getByText(/если v2RayTun уже установлен/).isVisible());
+      }
       await scan(system);
     }
     await go('/subscription/purchase');
