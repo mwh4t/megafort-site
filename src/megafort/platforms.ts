@@ -46,7 +46,7 @@ export const PLATFORMS: PlatformGuide[] = [
       },
     ],
     ruStoreWarning:
-      'если v2RayTun уже установлен, добавь подписку в нём · для новой установки выбери Happ или INCY',
+      'в российском App Store Happ и INCY недоступны · не удаляй установленное приложение · если v2RayTun уже установлен, добавь подписку в нём',
   },
   {
     id: 'android',
@@ -159,6 +159,6 @@ export const PLATFORMS: PlatformGuide[] = [
       },
     ],
     ruStoreWarning:
-      'для новой установки выбери Happ или INCY · сборки INCY для Mac в раннем доступе · если v2RayTun уже установлен, добавь подписку в нём',
+      'в российском App Store Happ и INCY недоступны · скачай DMG для своего Mac · если v2RayTun уже установлен, добавь подписку в нём',
   },
 ];

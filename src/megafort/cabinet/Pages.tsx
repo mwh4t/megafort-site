@@ -293,6 +293,7 @@ export function Connection() {
               </button>
             ))}
           </div>
+          {platform.ruStoreWarning && <p className="fine">{platform.ruStoreWarning}</p>}
           <div>
             {platform.apps.map((app) => (
               <div key={app.name}>
@@ -319,7 +320,6 @@ export function Connection() {
               </div>
             ))}
           </div>
-          {platform.ruStoreWarning && <p className="fine">{platform.ruStoreWarning}</p>}
         </section>
         <section className="card">
           <h2>подключение</h2>

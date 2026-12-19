@@ -267,6 +267,7 @@ async function run(width, theme, area) {
       }
       if (system === 'iOS' || system === 'macOS') {
         assert(await page.getByText(/если v2RayTun уже установлен/).isVisible());
+        assert(await page.getByText(/в российском App Store Happ и INCY недоступны/).isVisible());
       }
       await scan(system);
     }
