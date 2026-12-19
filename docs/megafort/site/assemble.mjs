@@ -26,8 +26,10 @@ const dateFormat = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'UTC',
 });
 const notice = {
-  offer: 'Управление подпиской и оплата доступны в боте Megafort. На сайте открыт демонстрационный кабинет с тестовыми данными',
-  privacy: 'Эта политика описывает обработку данных в боте Megafort. Демонстрационный кабинет на сайте использует тестовый аккаунт без подключения к базе клиентов и кассе',
+  offer:
+    'Управление подпиской и оплата доступны в боте Megafort. На сайте открыт демонстрационный кабинет с тестовыми данными',
+  privacy:
+    'Эта политика описывает обработку данных в боте Megafort. Демонстрационный кабинет на сайте использует тестовый аккаунт без подключения к базе клиентов и кассе',
 };
 
 function paragraph(block) {
@@ -48,7 +50,9 @@ for (const [doc, { title, revised }] of Object.entries(documents)) {
   } else if (doc === 'privacy') {
     blocks[0] = notice.privacy;
   }
-  await writeFile(join(out, 'documents', `${doc}.html`), `<!doctype html>
+  await writeFile(
+    join(out, 'documents', `${doc}.html`),
+    `<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
@@ -73,5 +77,6 @@ for (const [doc, { title, revised }] of Object.entries(documents)) {
   </main>
 </body>
 </html>
-`);
+`,
+  );
 }

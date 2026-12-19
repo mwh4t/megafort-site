@@ -4,7 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Page } from './home';
 
 const request = vi.fn();
-const reply = (data: object, ok = true) => request.mockResolvedValueOnce({ ok, json: async () => data });
+const reply = (data: object, ok = true) =>
+  request.mockResolvedValueOnce({ ok, json: async () => data });
 const active = { name: 'квартира', vpn: true };
 const expired = { error: 'session' };
 
@@ -112,13 +113,31 @@ it('supports empty cabinet enrollment, multi-router rename, and revoke', async (
   reply({
     status: 'completed',
     router_name: 'Xiaomi Mi Router 3G',
-    routers: [{ id: 15, name: 'Xiaomi Mi Router 3G', firmware: 'openwrt', vpn: true, online: true, self_enrolled: true }],
+    routers: [
+      {
+        id: 15,
+        name: 'Xiaomi Mi Router 3G',
+        firmware: 'openwrt',
+        vpn: true,
+        online: true,
+        self_enrolled: true,
+      },
+    ],
     limit: 2,
     can_add: true,
     active_router_id: 15,
   });
   reply({
-    routers: [{ id: 15, name: 'Квартира 1', firmware: 'openwrt', vpn: true, online: true, self_enrolled: false }],
+    routers: [
+      {
+        id: 15,
+        name: 'Квартира 1',
+        firmware: 'openwrt',
+        vpn: true,
+        online: true,
+        self_enrolled: false,
+      },
+    ],
     limit: 2,
     can_add: true,
     active_router_id: 15,
@@ -147,7 +166,10 @@ it('supports empty cabinet enrollment, multi-router rename, and revoke', async (
   fireEvent.change(renameInput, { target: { value: 'Квартира 1' } });
   fireEvent.submit(renameInput.closest('form')!);
   await screen.findByText('Квартира 1');
-  expect(JSON.parse(request.mock.calls[3][1].body)).toEqual({ router_id: 15, display_name: 'Квартира 1' });
+  expect(JSON.parse(request.mock.calls[3][1].body)).toEqual({
+    router_id: 15,
+    display_name: 'Квартира 1',
+  });
 
   const revokeBtn = screen.getAllByRole('button', { name: 'удалить роутер' })[0];
   fireEvent.click(revokeBtn);

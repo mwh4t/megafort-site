@@ -39,7 +39,16 @@ import {
 } from '@/utils/legacySubscription';
 import { formatLiteDate } from '@/utils/liteDate';
 
-type OpenPanel = 'traffic' | 'devices' | 'reduce' | 'servers' | 'devicesList' | 'guide' | 'routing' | 'delete' | null;
+type OpenPanel =
+  | 'traffic'
+  | 'devices'
+  | 'reduce'
+  | 'servers'
+  | 'devicesList'
+  | 'guide'
+  | 'routing'
+  | 'delete'
+  | null;
 
 /**
  * Простой вид управления подпиской.

@@ -27,8 +27,16 @@ const DEFAULT_COUNTRIES: RoutingAutoCountry[] = [
 
 const MODES: Array<{ id: RoutingMode; label: string; hint: string }> = [
   { id: 'base', label: 'всё через VPN', hint: 'весь зарубежный трафик идёт через VPN' },
-  { id: 'proxy', label: 'выбранное через VPN', hint: 'через VPN идут только указанные сервисы и домены' },
-  { id: 'direct', label: 'выбранное напрямую', hint: 'указанные сервисы и домены открываются в обход VPN' },
+  {
+    id: 'proxy',
+    label: 'выбранное через VPN',
+    hint: 'через VPN идут только указанные сервисы и домены',
+  },
+  {
+    id: 'direct',
+    label: 'выбранное напрямую',
+    hint: 'указанные сервисы и домены открываются в обход VPN',
+  },
 ];
 
 export interface RoutingPanelProps {
@@ -106,7 +114,13 @@ export function RoutingPanel({ subscriptionId, showUnavailableNote = false }: Ro
   const searchQuery = useQuery({
     queryKey: ['routing-search', debouncedQuery],
     queryFn: () => routingApi.search(debouncedQuery),
-    enabled: Boolean(data?.enabled && data?.eligible && draft && draft.mode !== 'base' && debouncedQuery.length >= 2),
+    enabled: Boolean(
+      data?.enabled &&
+        data?.eligible &&
+        draft &&
+        draft.mode !== 'base' &&
+        debouncedQuery.length >= 2,
+    ),
     retry: false,
   });
 
@@ -159,8 +173,10 @@ export function RoutingPanel({ subscriptionId, showUnavailableNote = false }: Ro
     );
   }
 
-  const autoPresets = data.auto_presets && data.auto_presets.length > 0 ? data.auto_presets : DEFAULT_PRESETS;
-  const autoCountries = data.auto_countries && data.auto_countries.length > 0 ? data.auto_countries : DEFAULT_COUNTRIES;
+  const autoPresets =
+    data.auto_presets && data.auto_presets.length > 0 ? data.auto_presets : DEFAULT_PRESETS;
+  const autoCountries =
+    data.auto_countries && data.auto_countries.length > 0 ? data.auto_countries : DEFAULT_COUNTRIES;
   const isDirty = !samePolicy(draft, activeServerPolicy);
 
   const pillStyle = (selected: boolean) =>
@@ -305,7 +321,11 @@ export function RoutingPanel({ subscriptionId, showUnavailableNote = false }: Ro
           style={{ backgroundColor: g.innerBg, borderColor: g.innerBorder }}
         >
           <div className="space-y-1.5">
-            <label htmlFor="mf-routing-search" className="block text-xs font-medium lowercase" style={{ color: g.text }}>
+            <label
+              htmlFor="mf-routing-search"
+              className="block text-xs font-medium lowercase"
+              style={{ color: g.text }}
+            >
               добавить сервис (v2fly) или домен
             </label>
             <input
@@ -362,7 +382,7 @@ export function RoutingPanel({ subscriptionId, showUnavailableNote = false }: Ro
             </div>
           )}
 
-          {(draft.categories.length > 0 || draft.domains.length > 0 || draft.presets.length > 0) ? (
+          {draft.categories.length > 0 || draft.domains.length > 0 || draft.presets.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {draft.categories.map((cat) => (
                 <button
@@ -502,8 +522,12 @@ export function RoutingPanel({ subscriptionId, showUnavailableNote = false }: Ro
       {/* Save bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs lowercase">
-          {errorMessage && <span style={{ color: 'rgb(var(--color-dark-200))' }}>{errorMessage}</span>}
-          {!errorMessage && statusMessage && <span style={{ color: g.textSecondary }}>{statusMessage}</span>}
+          {errorMessage && (
+            <span style={{ color: 'rgb(var(--color-dark-200))' }}>{errorMessage}</span>
+          )}
+          {!errorMessage && statusMessage && (
+            <span style={{ color: g.textSecondary }}>{statusMessage}</span>
+          )}
         </div>
         <button
           type="button"

@@ -113,7 +113,9 @@ async function api(action: Action, data: Record<string, unknown> = {}): Promise<
 }
 
 const errorCode = (error: unknown) =>
-  error instanceof Error && Object.keys(errorText).includes(error.message) ? error.message : 'network';
+  error instanceof Error && Object.keys(errorText).includes(error.message)
+    ? error.message
+    : 'network';
 
 function normalizeRouters(body: State): {
   routers: RouterEntry[];
@@ -156,7 +158,9 @@ export function Page() {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [limit, setLimit] = useState(1);
   const [canAdd, setCanAdd] = useState(false);
-  const [diag, setDiag] = useState<{ total: number; passed: number; checks?: CheckItem[] } | null>(null);
+  const [diag, setDiag] = useState<{ total: number; passed: number; checks?: CheckItem[] } | null>(
+    null,
+  );
   const [busy, setBusy] = useState<Action | null>(null);
   const [ask, setAsk] = useState<'vpn' | 'revoke_mode' | 'revoke_u' | 'revoke_k' | null>(null);
   const [revokeResult, setRevokeResult] = useState<{
@@ -253,7 +257,8 @@ export function Page() {
       if (!Array.isArray(next.routers) && typeof next.vpn !== 'boolean') {
         throw new Error('network');
       }
-      const keepId = typeof data.router_id === 'number' && stage !== 'revoke' ? data.router_id : undefined;
+      const keepId =
+        typeof data.router_id === 'number' && stage !== 'revoke' ? data.router_id : undefined;
       if (stage !== 'check') setDiag(null);
       if (stage === 'rename') setRenaming(false);
       if (stage === 'revoke') {
@@ -281,7 +286,9 @@ export function Page() {
         if (routers.length === 0) {
           setRouters([]);
         } else if (activeRouter) {
-          setRouters((prev) => prev.map((r) => (r.id === activeRouter.id ? { ...r, vpn: null, online: false } : r)));
+          setRouters((prev) =>
+            prev.map((r) => (r.id === activeRouter.id ? { ...r, vpn: null, online: false } : r)),
+          );
         }
       }
       setNotice(errorText[code]);
@@ -395,7 +402,8 @@ export function Page() {
             {first && (
               <>
                 <p>
-                  введи код, который тебе покажет специалист при настройке. он действует 24 часа с момента выдачи
+                  введи код, который тебе покажет специалист при настройке. он действует 24 часа с
+                  момента выдачи
                 </p>
                 <label>
                   код приглашения
@@ -572,7 +580,9 @@ export function Page() {
               </div>
 
               <div className="state" role="status">
-                <i className={`dot ${activeRouter.vpn ? 'on' : activeRouter.vpn === false ? '' : 'off'}`} />
+                <i
+                  className={`dot ${activeRouter.vpn ? 'on' : activeRouter.vpn === false ? '' : 'off'}`}
+                />
                 {busy === 'vpn'
                   ? 'проверяем переключение…'
                   : activeRouter.vpn === true
@@ -635,7 +645,9 @@ export function Page() {
               {diag && (
                 <>
                   <p role="status">
-                    {diag.total > 0 ? `пройдено проверок · ${diag.passed} из ${diag.total}` : 'нет результатов'}
+                    {diag.total > 0
+                      ? `пройдено проверок · ${diag.passed} из ${diag.total}`
+                      : 'нет результатов'}
                     {diag.passed !== diag.total && ' · проверь состояние VPN и повтори позже'}
                   </p>
                   {diag.checks && diag.checks.length > 0 && (
@@ -644,7 +656,11 @@ export function Page() {
                         <div className="check-row" key={`${c.name}-${idx}`}>
                           <span>{c.name}</span>
                           <span className={`check-state ${c.state}`}>
-                            {c.state === 'ok' ? 'ok' : c.state === 'off' ? 'выкл' : c.hint || 'ошибка'}
+                            {c.state === 'ok'
+                              ? 'ok'
+                              : c.state === 'off'
+                                ? 'выкл'
+                                : c.hint || 'ошибка'}
                           </span>
                         </div>
                       ))}
@@ -654,7 +670,8 @@ export function Page() {
               )}
 
               <p className="note">
-                переключение действует на домашнюю сеть. для проверки заново открой сайт через несколько секунд
+                переключение действует на домашнюю сеть. для проверки заново открой сайт через
+                несколько секунд
               </p>
             </section>
           ) : (
@@ -666,7 +683,8 @@ export function Page() {
                 <h1>подключение роутера</h1>
               </div>
               <p>
-                к этой учётной записи ещё не привязан роутер. подключи устройство, чтобы управлять VPN из браузера
+                к этой учётной записи ещё не привязан роутер. подключи устройство, чтобы управлять
+                VPN из браузера
               </p>
               {notice && <p role="alert">{notice}</p>}
               {!enroll && canAdd && (
@@ -705,8 +723,8 @@ export function Page() {
               </div>
               <h2 className="mt-8">установка на роутер</h2>
               <p>
-                подключи компьютер к новому роутеру по кабелю или Wi-Fi и выполни команду ниже. скрипт сам найдёт
-                роутер и при желании поможет переименовать Wi-Fi
+                подключи компьютер к новому роутеру по кабелю или Wi-Fi и выполни команду ниже.
+                скрипт сам найдёт роутер и при желании поможет переименовать Wi-Fi
               </p>
               <div className="tabs">
                 {(
@@ -775,12 +793,13 @@ export function Page() {
             </summary>
             <p>дома подключись к Wi-Fi роутера. дополнительное приложение не нужно</p>
             <p>
-              для мобильного интернета и других сетей понадобится отдельный доступ. оплата на сайте пока на
-              согласовании. свяжись со специалистом по установке, чтобы узнать об открытии продаж
+              для мобильного интернета и других сетей понадобится отдельный доступ. оплата на сайте
+              пока на согласовании. свяжись со специалистом по установке, чтобы узнать об открытии
+              продаж
             </p>
             <p>
-              после покупки открой подписку на телефоне, установи Happ, INCY или v2RayTun и импортируй подписку.
-              доступ к настройкам роутера остаётся в этом кабинете
+              после покупки открой подписку на телефоне, установи Happ, INCY или v2RayTun и
+              импортируй подписку. доступ к настройкам роутера остаётся в этом кабинете
             </p>
           </details>
 
@@ -791,36 +810,39 @@ export function Page() {
               <FiChevronDown />
             </summary>
             <p>
-              <strong>как работает VPN на роутере:</strong> роутер сам направляет зарубежные сайты через VPN, а
-              российские и домашнюю сеть напрямую. устройствам по Wi-Fi или кабелю приложения не нужны
+              <strong>как работает VPN на роутере:</strong> роутер сам направляет зарубежные сайты
+              через VPN, а российские и домашнюю сеть напрямую. устройствам по Wi-Fi или кабелю
+              приложения не нужны
             </p>
             <p>
-              <strong>игровые порты:</strong> одновременно включают или выключают UDP 27000-27100 и домены Faceit. для
-              обычной CS2 держи их выключенными, чтобы не рос пинг, и включай только для Faceit
+              <strong>игровые порты:</strong> одновременно включают или выключают UDP 27000-27100 и
+              домены Faceit. для обычной CS2 держи их выключенными, чтобы не рос пинг, и включай
+              только для Faceit
             </p>
             <p>
-              <strong>голос Discord:</strong> голосовые каналы (UDP 50000-50030) всегда идут через VPN и не зависят от
-              тумблера «игровые порты»
+              <strong>голос Discord:</strong> голосовые каналы (UDP 50000-50030) всегда идут через
+              VPN и не зависят от тумблера «игровые порты»
             </p>
             <p>
-              <strong>ИИ и YouTube:</strong> сервисы ИИ (Gemini, ChatGPT, Claude) по умолчанию идут через Казахстан, а
-              YouTube и основной трафик остаются на европейском сервере (Финляндия или Швеция)
+              <strong>ИИ и YouTube:</strong> сервисы ИИ (Gemini, ChatGPT, Claude) по умолчанию идут
+              через Казахстан, а YouTube и основной трафик остаются на европейском сервере
+              (Финляндия или Швеция)
             </p>
             <p>
-              <strong>выбор страны и сайтов:</strong> в Telegram-боте («мои роутеры») можно сменить основную страну,
-              добавить сайт в VPN или закрепить отдельный сервис за страной
+              <strong>выбор страны и сайтов:</strong> в Telegram-боте («мои роутеры») можно сменить
+              основную страну, добавить сайт в VPN или закрепить отдельный сервис за страной
             </p>
             <p>
-              <strong>если пропал интернет:</strong> нажми «проверить» выше или временно выключи VPN для проверки линии
-              провайдера
+              <strong>если пропал интернет:</strong> нажми «проверить» выше или временно выключи VPN
+              для проверки линии провайдера
             </p>
             <p>
-              <strong>доступ близким:</strong> в карточке роутера в Telegram можно открыть «доступ» и выдать его по
-              одноразовой ссылке или @username без прав на удаление
+              <strong>доступ близким:</strong> в карточке роутера в Telegram можно открыть «доступ»
+              и выдать его по одноразовой ссылке или @username без прав на удаление
             </p>
             <p>
-              <strong>удалить VPN:</strong> в блоке «удалить роутер» ниже можно очистить настройки на устройстве и
-              отвязать его либо просто убрать из списка
+              <strong>удалить VPN:</strong> в блоке «удалить роутер» ниже можно очистить настройки
+              на устройстве и отвязать его либо просто убрать из списка
             </p>
           </details>
 
@@ -859,12 +881,16 @@ export function Page() {
                 удалить роутер
                 <FiChevronDown />
               </summary>
-              <p>можно очистить настройки vpn на роутере и отвязать его, либо только убрать из списка</p>
+              <p>
+                можно очистить настройки vpn на роутере и отвязать его, либо только убрать из списка
+              </p>
               {ask === 'revoke_mode' ? (
                 <div className="confirm">
                   <p>выбери способ удаления «{activeRouter.name}»:</p>
                   {activeRouter.online === false && (
-                    <p className="note">роутер сейчас не на связи: при недоступности он просто отвяжется из списка</p>
+                    <p className="note">
+                      роутер сейчас не на связи: при недоступности он просто отвяжется из списка
+                    </p>
                   )}
                   <div className="actions">
                     <button type="button" className="danger" onClick={() => setAsk('revoke_u')}>
@@ -893,7 +919,9 @@ export function Page() {
                       type="button"
                       className="danger"
                       disabled={!!busy}
-                      onClick={() => run('revoke', { router_id: activeRouter.id, uninstall: ask === 'revoke_u' })}
+                      onClick={() =>
+                        run('revoke', { router_id: activeRouter.id, uninstall: ask === 'revoke_u' })
+                      }
                     >
                       подтвердить удаление
                     </button>

@@ -48,12 +48,15 @@ export function MobileTrafficPanel({ subscriptionId, compact = false }: MobileTr
     return null;
   }
 
-  const percent = data.limit_gb > 0 ? Math.min(100, Math.max(0, (data.used_gb / data.limit_gb) * 100)) : 0;
+  const percent =
+    data.limit_gb > 0 ? Math.min(100, Math.max(0, (data.used_gb / data.limit_gb) * 100)) : 0;
 
   return (
     <div
       data-testid="mobile-traffic-panel"
-      className={compact ? 'space-y-3 rounded-2xl border p-3.5' : 'space-y-4 rounded-2xl border p-4'}
+      className={
+        compact ? 'space-y-3 rounded-2xl border p-3.5' : 'space-y-4 rounded-2xl border p-4'
+      }
       style={{ backgroundColor: g.innerBg, borderColor: g.innerBorder }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -163,7 +166,10 @@ export function MobileTrafficPanel({ subscriptionId, compact = false }: MobileTr
       )}
 
       {(errorMessage || statusMessage) && (
-        <div className="text-xs lowercase" style={{ color: errorMessage ? '#ef4444' : g.textSecondary }}>
+        <div
+          className="text-xs lowercase"
+          style={{ color: errorMessage ? '#ef4444' : g.textSecondary }}
+        >
           {errorMessage ?? statusMessage}
         </div>
       )}

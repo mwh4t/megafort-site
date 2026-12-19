@@ -504,18 +504,14 @@ function SummaryCard({
         )}
         {selectedPeriod && (
           <div className="mb-4">
-            <p className="text-xs font-medium text-dark-500">
-              {t('landing.period', 'Period')}
-            </p>
+            <p className="text-xs font-medium text-dark-500">{t('landing.period', 'Period')}</p>
             <p className="mt-1 text-sm text-dark-200">
               {formatPeriodLabel(selectedPeriod.days, t)}
             </p>
           </div>
         )}
         <div className="border-t border-dark-800/50 pt-4">
-          <p className="text-xs font-medium text-dark-500">
-            {t('landing.total', 'Total')}
-          </p>
+          <p className="text-xs font-medium text-dark-500">{t('landing.total', 'Total')}</p>
           <div className="mt-1 flex items-center gap-2">
             <span className="text-2xl font-bold text-accent-400">{formatPrice(currentPrice)}</span>
             {selectedPeriod?.original_price_kopeks != null &&
