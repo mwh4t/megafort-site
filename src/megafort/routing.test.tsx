@@ -141,7 +141,9 @@ describe('Megafort cabinet RoutingPanel & ConnectGuidePanel', () => {
     expect(container.textContent).toContain('если v2RayTun уже установлен');
 
     fireEvent.click(screen.getByRole('tab', { name: 'Windows' }));
-    expect(container.textContent).toContain('happ.su');
+    expect(container.querySelector('a[href$="/incy-windows-setup.exe"]')).toBeTruthy();
+    expect(container.querySelector('a[href$="/incy-windows-arm64-setup.exe"]')).toBeTruthy();
+    expect(container.textContent).toContain('включи VPN');
     expect(container.textContent).not.toContain('—');
   });
 });

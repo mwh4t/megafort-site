@@ -85,18 +85,39 @@ export const PLATFORMS: PlatformGuide[] = [
     apps: [
       {
         name: 'Happ',
-        note: 'основной вариант',
-        storeLabel: 'happ.su',
-        storeUrl: 'https://happ.su/',
+        note: 'выбери версию',
+        storeLabel: 'скачать x64',
+        storeUrl:
+          'https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.x64.exe',
+        downloads: [
+          {
+            label: 'скачать ARM64',
+            url: 'https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.arm64.exe',
+          },
+        ],
       },
-      { name: 'INCY', note: 'альтернатива', storeLabel: 'incy.cc', storeUrl: 'https://incy.cc/' },
+      {
+        name: 'INCY',
+        note: 'ранний доступ',
+        storeLabel: 'скачать x64',
+        storeUrl:
+          'https://github.com/INCY-DEV/incy-platforms/releases/download/latest/incy-windows-setup.exe',
+        downloads: [
+          {
+            label: 'скачать ARM64',
+            url: 'https://github.com/INCY-DEV/incy-platforms/releases/download/latest/incy-windows-arm64-setup.exe',
+          },
+        ],
+      },
       {
         name: 'v2RayTun',
-        note: 'альтернатива',
-        storeLabel: 'v2raytun.com',
-        storeUrl: 'https://v2raytun.com/',
+        note: 'Windows',
+        storeLabel: 'скачать EXE',
+        storeUrl: 'https://storage.v2raytun.com/v2RayTun_Setup.exe',
       },
     ],
+    ruStoreWarning:
+      'для Intel и AMD выбери x64, для ARM выбери ARM64 · INCY для Windows в раннем доступе',
   },
   {
     id: 'macos',
@@ -138,6 +159,6 @@ export const PLATFORMS: PlatformGuide[] = [
       },
     ],
     ruStoreWarning:
-      'для новой установки выбери Happ или INCY · если v2RayTun уже установлен, добавь подписку в нём',
+      'для новой установки выбери Happ или INCY · сборки INCY для Mac в раннем доступе · если v2RayTun уже установлен, добавь подписку в нём',
   },
 ];

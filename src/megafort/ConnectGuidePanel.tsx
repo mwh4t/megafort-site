@@ -138,9 +138,7 @@ export function ConnectGuidePanel({ compact = false }: ConnectGuidePanelProps) {
           <span className="font-semibold" style={{ color: g.text }}>
             3.
           </span>{' '}
-          выбери профиль: <code style={{ color: g.text }}>🇪🇺 ⚡ Авто</code> для обычного интернета
-          или <code style={{ color: g.text }}>VSWL · Авто</code> для мобильной сети (если есть в
-          тарифе).
+          выбери «Авто» для своей сети и включи VPN
         </li>
       </ol>
     </div>

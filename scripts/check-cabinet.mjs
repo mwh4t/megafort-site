@@ -244,6 +244,18 @@ async function run(width, theme, area) {
         destinations.add(url.href);
       }
       assert.equal(destinations.size, 3, `${id} ${system} install links`);
+      assert(await page.getByText(/включи VPN/).isVisible());
+      if (system === 'Windows') {
+        for (const file of [
+          'incy-windows-setup.exe',
+          'incy-windows-arm64-setup.exe',
+          'setup-Happ.x64.exe',
+          'setup-Happ.arm64.exe',
+          'v2RayTun_Setup.exe',
+        ]) {
+          assert(await page.locator(`a[href$="/${file}"]`).isVisible(), file);
+        }
+      }
       if (system === 'Android') {
         assert([...destinations].some((url) => url.endsWith('/Happ.apk')));
         assert(![...destinations].some((url) => url.includes('com.happproxy')));
