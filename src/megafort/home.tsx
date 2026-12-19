@@ -17,6 +17,7 @@ import {
   FiTrash2,
   FiWifi,
 } from 'react-icons/fi';
+import { copyToClipboard } from '../utils/clipboard';
 import './home.css';
 
 type CheckItem = { name: string; state: string; hint?: string };
@@ -331,11 +332,12 @@ export function Page() {
     return activeRouter && activeRouter.id > 0 ? { router_id: activeRouter.id, ...extra } : extra;
   }
 
-  async function copyCommand(text: string) {
+  async function copyCommand(text: string, manual = false) {
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      await copyToClipboard(text);
+      const markCopied = manual ? setRevokeCopied : setCopied;
+      markCopied(true);
+      window.setTimeout(() => markCopied(false), 2000);
     } catch {
       setNotice('не удалось скопировать. выдели команду вручную');
     }
@@ -837,7 +839,7 @@ export function Page() {
                       type="button"
                       className="quiet"
                       onClick={() => {
-                        void navigator.clipboard?.writeText(revokeResult.manualCmd || '').then(() => setRevokeCopied(true));
+                        void copyCommand(revokeResult.manualCmd || '', true);
                       }}
                     >
                       <FiCopy />
